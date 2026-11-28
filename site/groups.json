@@ -444,7 +444,7 @@
     "facebook_size": "",
     "other_chat_url": "",
     "live_map_url": "https://fl.meshmapper.net/",
-    "radio_settings_confirmed": "910.525 MHz / 62.5 kHz / SF7 / CR5",
+    "radio_settings_confirmed": "910.525 MHz / 62.5 kHz / SF7 / CR5; 2-byte path hash",
     "runs_meshtastic_too": "yes",
     "last_checked": "2026-10-28",
     "notes": "",
@@ -1546,7 +1546,7 @@
     "state": [
       "NY"
     ],
-    "area_covered": "Northern NY (St. Lawrence County)",
+    "area_covered": "Northern NY (Potsdam area, St. Lawrence County)",
     "group_name": "NOCONYMesh",
     "confidence": "High",
     "meshcore_confirmed_by": "Own website mentions MeshCore",
@@ -1559,17 +1559,17 @@
     "facebook_size": "",
     "other_chat_url": "",
     "live_map_url": "https://corescope.noconymesh.com/",
-    "radio_settings_confirmed": "",
+    "radio_settings_confirmed": "910.525 MHz / 62.5 kHz / SF7 / CR5; 2-byte path hash",
     "runs_meshtastic_too": "no",
     "last_checked": "2026-11-28",
-    "notes": "Submitted by the group owner through the listing form on 2026-11-28. Their observers also report to the regional analyzer at analyzer.letsmesh.net.",
+    "notes": "Submitted by the group owner through the listing form on 2026-11-28. Pin and radio settings confirmed by the owner by email the same day. Their observers also report to the regional analyzer at analyzer.letsmesh.net.",
     "pin": {
-      "city": "Canton",
+      "city": "Potsdam",
       "state": "NY",
-      "lat": 44.5956,
-      "lon": -75.1691,
-      "x": 831.1,
-      "y": 133.7
+      "lat": 44.6698,
+      "lon": -74.9813,
+      "x": 833.7,
+      "y": 131.4
     },
     "mostly_meshtastic": false
   },
