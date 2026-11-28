@@ -1544,6 +1544,37 @@
   },
   {
     "state": [
+      "NY"
+    ],
+    "area_covered": "Northern NY (St. Lawrence County)",
+    "group_name": "NOCONYMesh",
+    "confidence": "High",
+    "meshcore_confirmed_by": "Own website mentions MeshCore",
+    "website_url": "https://noconymesh.com/",
+    "discord_url": "https://discord.gg/vUdeUJHkBx",
+    "discord_server_name": "NOCONYMESH",
+    "discord_members": "33",
+    "facebook_url": "https://www.facebook.com/share/1BxEzoFEQF/",
+    "facebook_name": "",
+    "facebook_size": "",
+    "other_chat_url": "",
+    "live_map_url": "https://corescope.noconymesh.com/",
+    "radio_settings_confirmed": "",
+    "runs_meshtastic_too": "no",
+    "last_checked": "2026-11-28",
+    "notes": "Submitted by the group owner through the listing form on 2026-11-28. Their observers also report to the regional analyzer at analyzer.letsmesh.net.",
+    "pin": {
+      "city": "Canton",
+      "state": "NY",
+      "lat": 44.5956,
+      "lon": -75.1691,
+      "x": 831.1,
+      "y": 133.7
+    },
+    "mostly_meshtastic": false
+  },
+  {
+    "state": [
       "OH"
     ],
     "area_covered": "Williams and Defiance Counties (NW Ohio)",
