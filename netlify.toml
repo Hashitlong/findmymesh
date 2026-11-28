@@ -13,3 +13,27 @@
   to = "https://mm-amazon-api-v2.netlify.app/api/v2/items"
   status = 200
   force = true
+
+[[redirects]]
+  from = "/group-centre-county-lora-radio-network"
+  to = "/group-central-pa-mesh"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/group-ne-mississippi-meshcore"
+  to = "/group-north-mississippi-mesh"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/group-centre-county-lora-radio-network.html"
+  to = "/group-central-pa-mesh"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/group-ne-mississippi-meshcore.html"
+  to = "/group-north-mississippi-mesh"
+  status = 301
+  force = true
