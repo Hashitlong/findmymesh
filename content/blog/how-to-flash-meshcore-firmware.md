@@ -1,5 +1,7 @@
 ---
 title: How to flash MeshCore firmware with the web flasher (U.S. settings included)
+seo_title: How to flash MeshCore firmware (web flasher, U.S. settings)
+description: Flash MeshCore with the web flasher: each step, the U.S. radio settings to apply afterward, updating without wiping the radio, and fixes when it fails.
 date: 2026-12-04
 summary: Flashing MeshCore takes a USB cable, a desktop browser and about ten minutes. Here is each step, the U.S. radio settings to apply afterward, and how to update later without wiping the radio.
 category: How-to
@@ -9,7 +11,7 @@ MeshCore firmware goes onto a radio from a web page. There is nothing to install
 
 ## What you need
 
-- A supported LoRa radio. For the U.S., buy the 915 MHz version. The flasher's device list is the list of what's supported.
+- A supported LoRa radio. For the U.S., buy the 915 MHz version. The flasher's device list is the list of what's supported. Our [devices page](/gear) shows where to buy them.
 - A USB cable that carries data. A charge-only cable is the most common reason a board doesn't show up.
 - A desktop or laptop running Chrome or Edge. The flasher talks to the board through the browser's serial port support, which phones and Safari don't have.
 
@@ -49,6 +51,8 @@ A full erase wipes the radio's identity: its key, name, contacts and settings. O
 
 ## After flashing a companion
 
+New to MeshCore? The [getting started guide](/start) walks through the app from first pairing to first message. The short version:
+
 1. Open the MeshCore app and tap Connect. Pick the device named MeshCore followed by a few characters.
 2. Enter the PIN on the radio's screen. If the radio has no screen, the default is 123456.
 3. Set your name.
@@ -70,7 +74,7 @@ set radio 910.525,62.5,7,5
 reboot
 ```
 
-Radio changes only take effect after the reboot. Then change the admin password, which ships as the word `password`. The [repeater guide](/repeaters) covers the rest.
+Radio changes only take effect after the reboot. Then change the admin password, which ships as the word `password`. The [repeater command cheat sheet](/blog-meshcore-repeater-setup-cli-commands) has the full setup sequence, and the [repeater guide](/repeaters) covers placement and power.
 
 ## Updating later
 

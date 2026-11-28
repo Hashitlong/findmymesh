@@ -1,5 +1,7 @@
 ---
 title: MeshCore analyzers and observers: what they show and how to set one up
+seo_title: MeshCore analyzers and observers: how to set one up
+description: What a MeshCore analyzer shows, what an observer shares, and how to set up an observer for LetsMesh, CoreScope or your local live map.
 date: 2026-12-08
 summary: An analyzer is a website that shows what your mesh is doing. An observer is the radio that feeds it. Here is what each one does, what it shares, and what it takes to run one.
 category: How-to
@@ -9,7 +11,7 @@ A MeshCore radio only knows what it hears. An analyzer puts together what many r
 
 ## The short version
 
-- An **observer** is an ordinary MeshCore radio plugged into an always-on computer. A small program reads every packet the radio hears and uploads it over the internet.
+- An **observer** is an ordinary MeshCore radio plugged into an always-on computer. A small program reads every packet the radio hears and uploads it over the internet. (New terms? See the [glossary](/glossary).)
 - An **analyzer** is the website that collects those uploads and draws them: live maps, packet lists, repeater statistics.
 - The upload uses MQTT, a common messaging system for small devices. If someone asks "which MQTT server does your map use," this is what they mean.
 
@@ -57,7 +59,7 @@ If you'd rather join the LetsMesh analyzer directly, its [onboarding page](https
 
 ## Running your own analyzer
 
-If your area has no map at all, CoreScope and meshcore-mqtt-live-map are both free to host. You'll need a small server and someone willing to keep it running. Once it's up, [tell us](/add) and we'll list it on the live maps page.
+If your area has no map at all, CoreScope and meshcore-mqtt-live-map are both free to host. Both are on our [software page](/software) with the other mapping tools. You'll need a small server and someone willing to keep it running. Once it's up, [tell us](/add) and we'll list it on the live maps page.
 
 ## Sources
 

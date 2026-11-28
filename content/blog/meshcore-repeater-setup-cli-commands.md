@@ -1,5 +1,7 @@
 ---
 title: MeshCore repeater setup and CLI commands: a cheat sheet
+seo_title: MeshCore repeater setup and CLI commands cheat sheet
+description: MeshCore repeater setup commands in order, the full CLI command list by job, the default admin and guest passwords, and what only works over USB.
 date: 2026-12-11
 summary: The commands you need to set up a MeshCore repeater, in the order to run them, then the rest grouped by job. Includes the default passwords and the settings that only work over USB.
 category: How-to
@@ -103,7 +105,7 @@ Most people never need these. Your local group may ask you to set one or two.
 | `set dutycycle <percent>` | Caps airtime. Firmware 1.15 or newer |
 | `region ...` | Region rules that limit how far regional traffic spreads. Use your group's instructions for these |
 
-On path hash: the FAQ says it's safe to set repeaters on firmware 1.14 or newer to mode 1 or 2, and that longer IDs help analyzers tell repeaters apart. It only affects the repeater's own adverts, not what it forwards.
+On path hash: analyzers are the websites that map a mesh's traffic ([how they work](/blog-meshcore-analyzers-and-observers)). The FAQ says it's safe to set repeaters on firmware 1.14 or newer to mode 1 or 2, and that longer IDs help analyzers tell repeaters apart. It only affects the repeater's own adverts, not what it forwards.
 
 ## Updates and the destructive ones
 
