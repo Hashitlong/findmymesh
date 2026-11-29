@@ -32,6 +32,7 @@ def load(name):
 GUIDES, HW, VIDEOS = load('guides'), load('hardware'), load('videos')
 NODES = json.load(open(f'{ROOT}/nodes.json')) if os.path.exists(f'{ROOT}/nodes.json') else None
 def node_stats(code): return (NODES or {}).get('perState', {}).get(code)
+POWER = load('power')  # content/power.json: maker-published transmit power and current draw per board
 TESTED = load('tested')  # {"owner": "...", "items": [{"name","category","amazon_url","used_for","verdict","tested_since"}]}
 HAS_TESTED = bool(TESTED and TESTED.get('items'))
 
@@ -530,7 +531,7 @@ def gear_panel(place=''):
     """Sidebar panel pointing visitors at the gear pages. Post chips only appear once those posts are published."""
     posts = ''.join(f'<a class="chip" href="{p["page"]}">{e(t)}</a>' for sl, t in [('meshcore-starter-kit-what-to-buy-first', 'Starter kit: what to buy first'), ('best-meshcore-companion-radios', 'Best companion radios'), ('best-meshcore-repeater-boards', 'Best repeater boards')] for p in POSTS if p['slug'] == sl)
     mine = '<a class="chip" href="gear-i-use.html">Gear I use</a>' if HAS_TESTED else ''
-    return f'<section class="panel"><h3>Need a radio{" to join in " + e(place) if place else ""}?</h3><p class="small">Any supported 915 MHz radio can join the U.S. groups listed here, once it is on the group&#39;s settings.</p><a class="chip" href="gear.html">Devices and where to buy</a>{mine}{posts}</section>'
+    return f'<section class="panel"><h3>Need a radio{" to join in " + e(place) if place else ""}?</h3><p class="small">Any supported 915 MHz radio can join the U.S. groups listed here, once it is on the group&#39;s settings.</p><a class="chip" href="gear.html">Devices and where to buy</a>{mine}{'<a class="chip" href="board-power.html">Board power vs draw</a>' if POWER else ''}{posts}</section>'
 
 def build_states():
     for code, name in STATES.items():
@@ -758,6 +759,7 @@ def build_learn():
 {lk_int("repeaters.html","Build a repeater","Flashing, setup commands, placement and solar.")}
 {lk_int("glossary.html","Glossary","Companion, repeater, room server, SF, BW, CR and more, in plain English.")}
 {lk_int("software.html","Software","Apps, firmware, maps, analyzers and libraries.")}
+{lk_int("board-power.html","Board power vs draw","Transmit power and current draw for every MeshCore board, from the makers' datasheets.") if POWER else ''}
 {"".join(lk_int(p["page"], p["title"], p.get("summary", "")) for sl in ['how-to-flash-meshcore-firmware', 'meshcore-repeater-setup-cli-commands', 'meshcore-analyzers-and-observers'] for p in POSTS if p["slug"] == sl)}
 {lk_int("videos.html","Videos","Walkthroughs and builds worth watching.")}
 </div></div>
@@ -950,6 +952,46 @@ fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlenco
 </script>'''
     page('add.html', 'Add or fix a MeshCore listing', 'Add a MeshCore group, Discord, Facebook group, live map, shop or tool to the U.S. directory, or report a broken link.', '', body, script)
 
+def build_power():
+    if not POWER: return
+    B = POWER['boards']
+    has_any = lambda b: b['tx'] or b['tx_draw'] or b['rx'] or b['sleep']
+    rated = sorted([b for b in B if b['tx']], key=lambda b: (-(b['tx_dbm'] or 0), b['family'], b['board']))
+    draw_only = [b for b in B if not b['tx'] and has_any(b)]
+    nothing = [b for b in B if not has_any(b)]
+    dash = '<span class="sub">Not published</span>'
+    def row(b):
+        name = f'<a href="{e(b["source"])}" target="_blank" rel="noopener">{e(b["board"])}</a>' if safe(b.get('source')) else e(b['board'])
+        note = f'<br><span class="small sub">{e(b["note"])}</span>' if b.get('note') else ''
+        return f'<tr><td>{name}{note}</td><td><span class="tag">{e(b["family"])}</span></td><td class="mono">{e(b["tx"]) or dash}</td><td>{e(b["tx_draw"]) or dash}</td><td>{e(b["rx"]) or dash}</td><td>{e(b["sleep"]) or dash}</td></tr>'
+    head = '<thead><tr><th>Board</th><th>Chip</th><th>Max transmit power</th><th>Draw while transmitting</th><th>Draw while listening</th><th>Sleep</th></tr></thead>'
+    table = lambda rows: f'<div class="tbox"><table style="min-width:920px">{head}<tbody>{"".join(row(b) for b in rows)}</tbody></table></div>'
+    checked = fmt_date(POWER['checked'])
+    body = band(pagehead('MeshCore boards: transmit power vs power draw', 'How loud each board is and what it costs in battery, using the numbers each maker publishes. Every board in the MeshCore flasher is here, including the ones whose makers publish nothing.', [('index.html','Home'),('gear.html','Gear'),(None,'Power vs draw')], f'<p class="small sub">By <a href="about.html#roger">{AUTHOR_NAME}</a> · Maker pages and datasheets read on {checked}</p>'), 53) + f'''
+<div class="wrap section"><div class="cols"><div class="main prose">
+<p>Two numbers decide how a board behaves on a mesh. <strong>Transmit power</strong> is how loud it is. <strong>Draw</strong> is what it takes from the battery to be that loud, and what it takes the rest of the time, when it is only listening. A board that is strong on both is rare, which is why the few that manage it are worth knowing about.</p>
+<h2>How to read the table</h2>
+<ul><li><strong>Max transmit power</strong> is in dBm. Every 3 dBm is double the power: 22 dBm is about 0.16 watts, 28 dBm about 0.63 watts, 30 dBm is 1 watt.</li>
+<li><strong>Draw while listening</strong> matters most for a repeater. A repeater spends nearly all its time listening, so this number, not the transmit number, sets the size of the panel and battery.</li>
+<li><strong>Sleep</strong> matters for a companion in a pocket. A repeater has to keep listening, so that column says little about a roof build.</li>
+<li><strong>Chip</strong> is the processor family. nRF52 boards listen on far less current than ESP32 boards; the table shows it.</li></ul>
+<h2>What stands out</h2>
+<ul><li><strong>High power on a low-draw chip is a short list.</strong> Above 22 dBm on nRF52, the makers list the Heltec Mesh Node T096 (28 dBm), the Heltec MeshTower V2H and the RAK WisMesh 1W Booster (30 dBm), the GAT562 30S, and the build-it-yourself Ikoka Stick.</li>
+<li><strong>Listening is where ESP32 boards lose.</strong> Heltec lists 90 mA for the V3 and 75 mA for the V4 while receiving. Most nRF52 boards that publish a figure sit between about 8 and 20 mA.</li>
+<li><strong>Loud costs current.</strong> The same T096 that draws 415 mA at 22 dBm draws 765 mA at its top setting. Run a repeater at the power it needs, not the power it has.</li>
+<li><strong>Many makers publish nothing.</strong> {len(nothing)} of the {len(B)} boards here have no transmit power or current figure on the maker's own pages.</li></ul>
+</div><aside>
+<section class="panel"><h3>Before you compare</h3><p class="small">These are the makers' own figures, not measurements on MeshCore. Each maker tests differently: different voltages, firmware and settings, and some quote the radio module alone. Compare boards from the same maker with confidence, and boards from different makers with care. Notes under each board say what its numbers cover.</p></section>
+<section class="panel"><h3>More power is not always better</h3><p class="small">A louder repeater that cannot hear replies does not extend a mesh, and U.S. rules limit output and antenna gain. See the <a href="repeaters.html">repeater guide</a>, and ask your <a href="near-me.html">local group</a> what they run.</p></section>
+{gear_panel()}
+</aside></div></div>
+<div class="wrap section" id="table"><div class="section-head"><h2>Boards with a published transmit power</h2><p class="sub">{len(rated)} boards, loudest first. Board names link to the maker's page.</p></div>{table(rated)}
+<p class="small sub" style="margin-top:10px">On a phone, swipe the table sideways. Figures are as published; where a maker gives a range of power levels, the top one and the 22 dBm one are shown.</p></div>
+{f'<div class="wrap section"><div class="section-head"><h2>Draw published, transmit power not</h2><p class="sub">{len(draw_only)} boards.</p></div>{table(draw_only)}</div>' if draw_only else ''}
+<div class="wrap section"><div class="section-head"><h2>Nothing published</h2></div><p class="prose">The makers of these boards publish no transmit power and no current figure that we could find on their own pages: {", ".join(e(b["board"]) for b in nothing)}. Most use the same SX1262 radio as the boards above, which tops out at 22 dBm on its own, but we only list what a maker states.</p>
+<p class="small sub">Spotted a figure we missed, or a maker page that changed? <a href="add.html">Tell us</a>.</p></div>'''
+    page('board-power.html', 'MeshCore boards compared: transmit power vs power draw', f'Transmit power and current draw for {len(B)} MeshCore boards, from the makers\' own datasheets: which boards are loud, which sip power, and the few that do both.', 'gear', body)
+
 def build_tested():
     if not HAS_TESTED: return
     owner = e(TESTED.get('owner', 'the site owner'))
@@ -964,7 +1006,7 @@ def build_tested():
         inner += f'''<div class="wrap section" id="which"><div class="section-head"><h2>Which one should I get?</h2></div>
 <p class="prose">They are all good. They differ in what they are for, so pick by the job, not by a score. Find the row that sounds like you, then read the notes on it below.</p>
 <div class="tbox"><table><thead><tr><th>Radio or board</th><th>Best for</th><th>Screen</th><th>GPS</th><th>Power</th><th>Where it lives</th></tr></thead><tbody>{"".join(crow(i) for i in cmp_items)}</tbody></table></div>
-<p class="small sub" style="margin-top:10px">On a phone, swipe the table sideways to see power and placement. Specs are from each maker's page and my own units. "Add-on" and "Optional" mean it is sold separately or depends on the version you buy. A dash means I have not confirmed it. New to this? <a href="start.html">Start here</a>, or see <a href="gear.html">every supported device</a>.</p></div>'''
+<p class="small sub" style="margin-top:10px">On a phone, swipe the table sideways to see power and placement. Specs are from each maker's page and my own units. "Add-on" and "Optional" mean it is sold separately or depends on the version you buy. A dash means I have not confirmed it. For every board, not just mine, see <a href="board-power.html">transmit power vs power draw</a>. New to this? <a href="start.html">Start here</a>, or see <a href="gear.html">every supported device</a>.</p></div>'''
     for c in cats:
         items = [i for i in TESTED['items'] if i.get('category') == c]
         inner += f'<div class="wrap section"><div class="section-head"><h2>{e(c)}</h2></div><div class="rows">'
@@ -1072,6 +1114,6 @@ def write_all():
         open(f'{DIST}/_headers', 'w').write('/*\n  X-Robots-Tag: noindex, nofollow\n')
     print('pages', len(PAGES), '| guides', bool(GUIDES), 'hardware', bool(HW), 'videos', bool(VIDEOS))
 
-for b in [build_home, build_states, build_groups, build_directory, build_near, build_maps, build_chats, build_software, build_learn, build_start, build_vs, build_repeaters, build_glossary, build_gear, build_videos, build_about, build_add, build_tested, build_blog, build_404]:
+for b in [build_home, build_states, build_groups, build_directory, build_near, build_maps, build_chats, build_software, build_learn, build_start, build_vs, build_repeaters, build_glossary, build_gear, build_videos, build_about, build_add, build_tested, build_power, build_blog, build_404]:
     b()
 write_all()

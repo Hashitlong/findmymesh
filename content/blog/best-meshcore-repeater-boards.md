@@ -27,7 +27,7 @@ In MeshCore, only repeaters relay traffic. Your companion radios do not forward 
 
 MeshCore boards come in two families. ESP32 boards (Heltec V3 and V4, T-Deck, T-Beam, Station G3) have Wi-Fi and a lot of horsepower, and they burn power at idle. nRF52840 boards (RAK4631, Heltec T096 and T114, Seeed XIAO nRF52840, T-Echo, Wio Tracker) have no Wi-Fi, less horsepower, and sip. A repeater does not need Wi-Fi or horsepower. It needs to sit there listening for months.
 
-This is why nearly every solar repeater you see on the community map is an nRF52 board, and why the ESP32 boards on this list have "wall power" next to them.
+The makers' own numbers show the gap; I put them side by side in [transmit power vs power draw](/board-power). This is why nearly every solar repeater you see on the community map is an nRF52 board, and why the ESP32 boards on this list have "wall power" next to them.
 
 ## RAK WisBlock RAK4631
 
