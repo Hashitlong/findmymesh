@@ -958,6 +958,13 @@ def build_tested():
         if it.get('category') not in cats: cats.append(it.get('category'))
     disclosure = '<p class="callout"><strong>As an Amazon Associate I earn from qualifying purchases.</strong> Links marked "Paid link" pay this site a small commission at no extra cost to you. Only gear ' + owner + ' has used personally is listed, and commissions never affect the group directory.</p>'
     inner = ''
+    cmp_items = [i for i in TESTED['items'] if i.get('compare')]
+    if cmp_items:
+        crow = lambda i: f'<tr><td><a href="#{slug(i["name"])}">{e(i["name"])}</a></td>' + ''.join(f'<td>{e(i["compare"].get(k, ""))}</td>' for k in ('best_for', 'screen', 'gps', 'power', 'lives')) + '</tr>'
+        inner += f'''<div class="wrap section" id="which"><div class="section-head"><h2>Which one should I get?</h2></div>
+<p class="prose">They are all good. They differ in what they are for, so pick by the job, not by a score. Find the row that sounds like you, then read the notes on it below.</p>
+<div class="tbox"><table><thead><tr><th>Radio or board</th><th>Best for</th><th>Screen</th><th>GPS</th><th>Power</th><th>Where it lives</th></tr></thead><tbody>{"".join(crow(i) for i in cmp_items)}</tbody></table></div>
+<p class="small sub" style="margin-top:10px">On a phone, swipe the table sideways to see power and placement. Specs are from each maker's page and my own units. "Add-on" and "Optional" mean it is sold separately or depends on the version you buy. A dash means I have not confirmed it. New to this? <a href="start.html">Start here</a>, or see <a href="gear.html">every supported device</a>.</p></div>'''
     for c in cats:
         items = [i for i in TESTED['items'] if i.get('category') == c]
         inner += f'<div class="wrap section"><div class="section-head"><h2>{e(c)}</h2></div><div class="rows">'
@@ -966,11 +973,11 @@ def build_tested():
             m = re.search(r'/dp/([A-Z0-9]{10})', i.get('amazon_url', '')); asin = m.group(1) if m else ''
             photo = f'<a class="pphoto" href="{e(i["amazon_url"])}" target="_blank" rel="sponsored noopener" aria-hidden="true" tabindex="-1"><img data-asin="{asin}" alt="{e(i["name"])}" src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27200%27 height=%27200%27%3E%3C/svg%3E" width="200" height="200" loading="lazy"></a>' if btn and asin else ''
             price = f'<span class="pprice small" data-asin="{asin}" hidden></span>' if photo else ''
-            inner += f'''<div class="grow product">{photo}<div class="who"><h3>{e(i["name"])}</h3><p class="where">Used for: {e(i.get("used_for",""))}</p><p>{e(i.get("verdict",""))}</p>{rating_html(i)}{price}</div>
+            inner += f'''<div class="grow product" id="{slug(i["name"])}" style="scroll-margin-top:90px">{photo}<div class="who"><h3>{e(i["name"])}</h3><p class="where">Used for: {e(i.get("used_for",""))}</p><p>{e(i.get("verdict",""))}</p>{rating_html(i)}{price}</div>
 <div class="side">{f'<span class="small sub">Using since {e(i["tested_since"])}</span>' if i.get("tested_since") else ""}</div><div class="acts" style="align-items:center">{btn}</div></div>'''
         inner += '</div></div>'
     body = band(pagehead('Gear I use', f'Radios, boards, repeaters and antennas {owner} has bought and run, with notes on how each one did.', [('index.html','Home'),('gear.html','Gear'),(None,'Gear I use')], disclosure), 67) + inner + f'<div class="wrap section">{disclosure}</div>'
-    page('gear-i-use.html', 'MeshCore gear I use', 'MeshCore radios, boards, repeaters and antennas tested hands-on, with notes on how each performed.', 'gear', body, '<script src="assets/amz-images.js" defer></script>', ld={'products': TESTED['items']})
+    page('gear-i-use.html', 'MeshCore gear I use: which radio or board to get', 'Which MeshCore radio to buy for which job: companions, repeater boards and a solar repeater compared by screen, GPS and power, with hands-on notes on each.', 'gear', body, '<script src="assets/amz-images.js" defer></script>', ld={'products': TESTED['items']})
 
 AMZ_DISCLOSURE = '<p class="callout"><strong>As an Amazon Associate I earn from qualifying purchases.</strong> Buttons marked "Paid link" pay this site a small commission at no extra cost to you. Only gear I have bought and used is recommended, and commissions never affect the group directory.</p>'
 def product_box(pr):

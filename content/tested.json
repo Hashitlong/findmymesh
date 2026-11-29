@@ -8,7 +8,14 @@
       "amazon_url": "https://www.amazon.com/dp/B0DSFR1XW5?tag=findmymesh-20",
       "used_for": "Daily-carry companion; standalone chats without a phone",
       "verdict": "The one I grab most. Keyboard, GPS and a 2000 mAh battery in a handheld that can chat on its own screen. Bulky, and the stock antenna is only OK.",
-      "tested_since": ""
+      "tested_since": "",
+      "compare": {
+        "best_for": "Chatting without a phone",
+        "screen": "Yes, with a keyboard",
+        "gps": "Yes",
+        "power": "2000 mAh built in",
+        "lives": "Bag or big pocket"
+      }
     },
     {
       "name": "Seeed SenseCAP T1000-E",
@@ -16,7 +23,14 @@
       "amazon_url": "https://www.amazon.com/dp/B0DJ6KGXKB?tag=findmymesh-20",
       "used_for": "Pocket companion paired to the phone",
       "verdict": "Credit-card size, IP65, built-in GPS and 700 mAh battery. No screen and no external antenna, so range is what it is. Easiest thing to hand a friend.",
-      "tested_since": ""
+      "tested_since": "",
+      "compare": {
+        "best_for": "A first radio, or one to hand a friend",
+        "screen": "No",
+        "gps": "Yes",
+        "power": "700 mAh built in",
+        "lives": "Pocket"
+      }
     },
     {
       "name": "Seeed Wio Tracker L1 Pro",
@@ -24,7 +38,14 @@
       "amazon_url": "https://www.amazon.com/dp/B0H2GRDBFL?tag=findmymesh-20",
       "used_for": "Rugged companion in the truck",
       "verdict": "nRF52840, GPS, OLED, case and battery already assembled. Sold flashed with MeshCore on this listing. Low power, long battery life, SMA antenna port.",
-      "tested_since": ""
+      "tested_since": "",
+      "compare": {
+        "best_for": "A rugged everyday companion",
+        "screen": "Yes, OLED",
+        "gps": "Yes",
+        "power": "Battery built in",
+        "lives": "Truck or pocket"
+      }
     },
     {
       "name": "LILYGO T-Echo",
@@ -32,7 +53,14 @@
       "amazon_url": "https://www.amazon.com/dp/B0B659536P?tag=findmymesh-20",
       "used_for": "Low-power companion with e-paper",
       "verdict": "nRF52840 with a 1.54-inch e-paper screen and GPS. Battery sips. Screen is small and the buttons take getting used to.",
-      "tested_since": ""
+      "tested_since": "",
+      "compare": {
+        "best_for": "Long battery life in a small companion",
+        "screen": "Yes, e-paper",
+        "gps": "Yes",
+        "power": "850 mAh built in",
+        "lives": "Pocket"
+      }
     },
     {
       "name": "Elecrow ThinkNode M1",
@@ -40,7 +68,14 @@
       "amazon_url": "https://www.amazon.com/dp/B0FPLWYB8R?tag=findmymesh-20",
       "used_for": "Backup companion",
       "verdict": "nRF52840, 1.54-inch e-paper, GPS and a 1200 mAh battery in a finished case. Solid middle option between the T-Echo and the L1 Pro.",
-      "tested_since": ""
+      "tested_since": "",
+      "compare": {
+        "best_for": "A middle option between the T-Echo and the L1 Pro",
+        "screen": "Yes, e-paper",
+        "gps": "Yes",
+        "power": "1200 mAh built in",
+        "lives": "Pocket"
+      }
     },
     {
       "name": "Heltec WiFi LoRa 32 V3",
@@ -48,7 +83,14 @@
       "amazon_url": "https://www.amazon.com/dp/B0D1H1FN9Y?tag=findmymesh-20",
       "used_for": "First board, bench testing, cheap companions",
       "verdict": "The board everyone starts on. ESP32-S3, SX1262, OLED. Fine as a plugged-in companion or a mains-powered repeater; poor on battery.",
-      "tested_since": ""
+      "tested_since": "",
+      "compare": {
+        "best_for": "A cheap first board to learn on",
+        "screen": "Yes, OLED",
+        "gps": "No",
+        "power": "USB or mains; poor on battery",
+        "lives": "Desk"
+      }
     },
     {
       "name": "Heltec WiFi LoRa 32 V4",
@@ -56,7 +98,14 @@
       "amazon_url": "https://www.amazon.com/dp/B0FS1R4HXH?tag=findmymesh-20",
       "used_for": "Mains-powered repeater",
       "verdict": "Same footprint as the V3 with a higher-power radio, protected screen and a solar input on the board. Still an ESP32, so still hungry on battery.",
-      "tested_since": ""
+      "tested_since": "",
+      "compare": {
+        "best_for": "A plugged-in repeater or room server",
+        "screen": "Yes, protected OLED",
+        "gps": "Add-on",
+        "power": "USB or mains; has a solar input",
+        "lives": "Indoors, plugged in"
+      }
     },
     {
       "name": "Heltec Mesh Node T114 (kit with case and battery)",
@@ -64,7 +113,14 @@
       "amazon_url": "https://www.amazon.com/dp/B0F3X3WNJP?tag=findmymesh-20",
       "used_for": "Battery repeater and companion",
       "verdict": "nRF52840 + SX1262 with battery and solar connectors on the board. Sips power. Good first repeater board if you want a screen.",
-      "tested_since": ""
+      "tested_since": "",
+      "compare": {
+        "best_for": "A first battery repeater",
+        "screen": "Optional",
+        "gps": "Optional",
+        "power": "Battery and solar connectors",
+        "lives": "Roof or pocket"
+      }
     },
     {
       "name": "RAK WisBlock Mini Meshtastic Starter Kit (RAK4631, US915)",
@@ -72,7 +128,14 @@
       "amazon_url": "https://www.amazon.com/dp/B0DFMMTQZM?tag=findmymesh-20",
       "used_for": "Solar repeaters",
       "verdict": "The repeater board I trust on a roof. nRF52840 core on a WisBlock base, very low idle draw, battery and solar inputs. Ships with Meshtastic, so plan on reflashing.",
-      "tested_since": ""
+      "tested_since": "",
+      "compare": {
+        "best_for": "Solar repeaters on a roof",
+        "screen": "Add-on",
+        "gps": "Varies by kit",
+        "power": "Battery and solar inputs; very low draw",
+        "lives": "Roof"
+      }
     },
     {
       "name": "Seeed XIAO nRF52840 & Wio-SX1262 Kit",
@@ -80,7 +143,14 @@
       "amazon_url": "https://www.amazon.com/dp/B0FJWRHG8K?tag=findmymesh-20",
       "used_for": "Smallest repeater builds",
       "verdict": "Tiny, cheap, nRF52840. No screen, no battery, no case: a parts-bin board for people who like building.",
-      "tested_since": ""
+      "tested_since": "",
+      "compare": {
+        "best_for": "The smallest build-it-yourself repeaters",
+        "screen": "No",
+        "gps": "Add-on",
+        "power": "None included",
+        "lives": "Inside your own enclosure"
+      }
     },
     {
       "name": "Seeed SenseCAP Solar Node P1-Pro (MeshCore)",
@@ -88,7 +158,14 @@
       "amazon_url": "https://www.amazon.com/dp/B0H2GSYN3B?tag=findmymesh-20",
       "used_for": "Drop-in solar repeater",
       "verdict": "Finished solar repeater: XIAO nRF52840, SX1262, GPS, 5 W panel and four 18650 cells in an IPX6 box. Costs more than a DIY build, saves a weekend.",
-      "tested_since": ""
+      "tested_since": "",
+      "compare": {
+        "best_for": "A solar repeater with no building",
+        "screen": "—",
+        "gps": "Yes",
+        "power": "5 W panel and four 18650 cells",
+        "lives": "Roof or pole"
+      }
     },
     {
       "name": "Waterproof 5.8 dBi 915 MHz fiberglass antenna (N-type)",
