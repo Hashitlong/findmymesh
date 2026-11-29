@@ -319,10 +319,31 @@ def schema(fname, full_title, desc, ld=None):
         graph = [post, crumbs, org, site]
     else:
         graph = [{'@type': 'WebPage', 'name': full_title, 'description': desc, 'url': url, 'isPartOf': {'@id': site['@id']}}, site]
+    graph += product_reviews((ld or {}).get('products'))
     return '\n<script type="application/ld+json">' + json.dumps({'@context': 'https://schema.org', '@graph': graph}, ensure_ascii=False).replace('</', '<\\/') + '</script>'
 
 AUTHOR_NAME = 'Roger Johnson'
 AUTHOR_BLURB = 'MeshCore enthusiast in Mooresville, North Carolina, and the person behind Find My Mesh.'
+def rating_of(pr):
+    """A product's 1-5 rating as a float, or None. Ratings are only ever the owner's own, typed into the content files."""
+    try:
+        r = float(str(pr.get('rating', '')).strip())
+        return r if 1 <= r <= 5 else None
+    except ValueError: return None
+def rating_html(pr):
+    r = rating_of(pr)
+    return f'<p class="small"><strong>{AUTHOR_NAME.split()[0]}&#39;s rating: {r:g} out of 5</strong></p>' if r else ''
+def product_reviews(prods):
+    """Product + Review JSON-LD for products the owner has rated. Unrated products get no schema (a review snippet needs a rating)."""
+    out = []
+    for pr in prods or []:
+        r = rating_of(pr)
+        body = pr.get('verdict', '')
+        if not r or not body: continue
+        out.append({'@type': 'Product', 'name': pr['name'],
+                    'review': {'@type': 'Review', 'author': {'@type': 'Person', 'name': AUTHOR_NAME, 'url': f'{SITE_URL}/about#roger'},
+                               'reviewRating': {'@type': 'Rating', 'ratingValue': r, 'bestRating': 5, 'worstRating': 1}, 'reviewBody': body}})
+    return out
 PAGES = {}
 def page(fname, title, desc, cur, body, scripts='', ld=None):
     full_title = title if (title == NAME or fname == 'index.html') else f'{title} · {NAME}'
@@ -505,6 +526,12 @@ def post_links(slugs, heading='Step-by-step guides'):
     if not ps: return ''
     return f'<div class="wrap section"><div class="section-head"><h2>{e(heading)}</h2></div><div class="links">{"".join(lk_int(p["page"], p["title"], p.get("summary", "")) for p in ps)}</div></div>'
 
+def gear_panel(place=''):
+    """Sidebar panel pointing visitors at the gear pages. Post chips only appear once those posts are published."""
+    posts = ''.join(f'<a class="chip" href="{p["page"]}">{e(t)}</a>' for sl, t in [('meshcore-starter-kit-what-to-buy-first', 'Starter kit: what to buy first'), ('best-meshcore-companion-radios', 'Best companion radios'), ('best-meshcore-repeater-boards', 'Best repeater boards')] for p in POSTS if p['slug'] == sl)
+    mine = '<a class="chip" href="gear-i-use.html">Gear I use</a>' if HAS_TESTED else ''
+    return f'<section class="panel"><h3>Need a radio{" to join in " + e(place) if place else ""}?</h3><p class="small">Any supported 915 MHz radio can join the U.S. groups listed here, once it is on the group&#39;s settings.</p><a class="chip" href="gear.html">Devices and where to buy</a>{mine}{posts}</section>'
+
 def build_states():
     for code, name in STATES.items():
         lst = sort_groups(by_state.get(code, []))
@@ -562,6 +589,7 @@ def build_states():
  {f'<section class="panel"><h3>On the community map</h3><dl class="facts"><dt>Repeaters</dt><dd>{num(ns["repeaters"])}</dd><dt>Room servers</dt><dd>{num(ns["rooms"])}</dd><dt>Companions</dt><dd>{num(ns["companions"])}</dd><dt>Heard in 30 days</dt><dd>{num(ns["active30"])} of {num(ns["total"])}</dd><dt>Most common frequency</dt><dd class="mono">{e(str(ns["freq"][0][0]))} MHz ({num(ns["freq"][0][1])} nodes)</dd>{freq_dd}{rank_dd}</dl><p class="small sub">From map.meshcore.io on {NODE_DATE}. Owners choose whether to publish a node, so real numbers are higher.</p></section>' if ns and ns["freq"] else ''}
  <section class="panel"><h3>Maps</h3>{"".join(f'<a class="chip" href="{e(g["live_map_url"])}" target="_blank" rel="noopener">{ICON["map"]}{e(g["group_name"])} <span class="n">{KIND_LABEL[map_kind(g["live_map_url"])]}</span></a>' for g in maps) or "<p class='small sub'>None listed. An area shows up on live maps when someone runs an observer. <a href='live-maps.html#observer'>How that works</a>.</p>"}</section>
  {f'<section class="panel"><h3>Neighboring states</h3><div style="display:flex;flex-wrap:wrap;gap:8px">{"".join(f"<a class=chip href={state_page(n)}>{e(STATES[n])} <span class=n>{count(n)}</span></a>" for n in nb)}</div></section>' if nb else ''}
+ {gear_panel(name)}
  <a class="btn line" href="add.html">Add or fix a listing</a>
 </aside></div></div>'''
         desc = f'{len(lst)} MeshCore mesh radio group{"s" if len(lst)!=1 else ""} in {name}' + (f': {", ".join(g["group_name"] for g in local[:4])}' if local else '') + '. Websites, Discords, Facebook groups, live maps and radio settings.'
@@ -695,6 +723,7 @@ def build_maps():
 <div class="wrap section" id="observer"><div class="section-head"><h2>Put your area on the map</h2></div>
 <div class="cols"><div class="main prose"><p>An <strong>observer</strong> is a MeshCore radio connected to a computer that uploads every packet it hears. Regional maps draw their lines from those uploads, so an area with no observer stays dark even if it has repeaters.</p>
 <ol class="steps"><li><h3>Ask your local group</h3><p>Find out which MQTT server their map uses. <a href="near-me.html">Find your group</a>.</p></li><li><h3>Set up the uploader</h3><p>Connect a radio to an always-on computer and run <a href="https://github.com/cisien/meshcoretomqtt" target="_blank" rel="noopener">meshcoretomqtt</a>, the common observer script.</p></li><li><h3>No map yet? Run one</h3><p>Use <a href="https://github.com/yellowcooln/meshcore-mqtt-live-map" target="_blank" rel="noopener">meshcore-mqtt-live-map</a> or <a href="https://github.com/Kpa-clawbot/CoreScope" target="_blank" rel="noopener">CoreScope</a>. Then <a href="add.html">tell us</a> so we can list it.</p></li></ol></div></div></div>'''
+    body += f'<div class="wrap section"><div class="cols"><div class="main"><div class="section-head"><h2>Get on the map yourself</h2></div><p class="prose">Everything on these maps is a radio somebody bought and switched on. A companion radio gets you messaging; a repeater on a roof puts a new dot on the map.</p></div><aside>{gear_panel()}</aside></div></div>'
     body += post_links(['meshcore-analyzers-and-observers'], 'More on observers')
     page('live-maps.html', 'MeshCore map of the USA: live traffic, node and repeater maps', f'MeshCore maps for the U.S.: {len(wm)} regional live traffic, node and coverage maps, the national node map, repeater counts by state, and how to put your area on the map.', 'maps', body)
 
@@ -937,11 +966,11 @@ def build_tested():
             m = re.search(r'/dp/([A-Z0-9]{10})', i.get('amazon_url', '')); asin = m.group(1) if m else ''
             photo = f'<a class="pphoto" href="{e(i["amazon_url"])}" target="_blank" rel="sponsored noopener" aria-hidden="true" tabindex="-1"><img data-asin="{asin}" alt="{e(i["name"])}" src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27200%27 height=%27200%27%3E%3C/svg%3E" width="200" height="200" loading="lazy"></a>' if btn and asin else ''
             price = f'<span class="pprice small" data-asin="{asin}" hidden></span>' if photo else ''
-            inner += f'''<div class="grow product">{photo}<div class="who"><h3>{e(i["name"])}</h3><p class="where">Used for: {e(i.get("used_for",""))}</p><p>{e(i.get("verdict",""))}</p>{price}</div>
+            inner += f'''<div class="grow product">{photo}<div class="who"><h3>{e(i["name"])}</h3><p class="where">Used for: {e(i.get("used_for",""))}</p><p>{e(i.get("verdict",""))}</p>{rating_html(i)}{price}</div>
 <div class="side">{f'<span class="small sub">Using since {e(i["tested_since"])}</span>' if i.get("tested_since") else ""}</div><div class="acts" style="align-items:center">{btn}</div></div>'''
         inner += '</div></div>'
     body = band(pagehead('Gear I use', f'Radios, boards, repeaters and antennas {owner} has bought and run, with notes on how each one did.', [('index.html','Home'),('gear.html','Gear'),(None,'Gear I use')], disclosure), 67) + inner + f'<div class="wrap section">{disclosure}</div>'
-    page('gear-i-use.html', 'MeshCore gear I use', 'MeshCore radios, boards, repeaters and antennas tested hands-on, with notes on how each performed.', 'gear', body, '<script src="assets/amz-images.js" defer></script>')
+    page('gear-i-use.html', 'MeshCore gear I use', 'MeshCore radios, boards, repeaters and antennas tested hands-on, with notes on how each performed.', 'gear', body, '<script src="assets/amz-images.js" defer></script>', ld={'products': TESTED['items']})
 
 AMZ_DISCLOSURE = '<p class="callout"><strong>As an Amazon Associate I earn from qualifying purchases.</strong> Buttons marked "Paid link" pay this site a small commission at no extra cost to you. Only gear I have bought and used is recommended, and commissions never affect the group directory.</p>'
 def product_box(pr):
@@ -952,7 +981,7 @@ def product_box(pr):
     since = f'<span class="small sub">Owned since {e(pr["owned_since"])}</span>' if pr.get('owned_since') else ''
     photo = f'<a class="pphoto" href="{e(pr["amazon"])}" target="_blank" rel="sponsored noopener" aria-hidden="true" tabindex="-1"><img data-asin="{e(asin)}" alt="{e(pr["name"])}" src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27200%27 height=%27200%27%3E%3C/svg%3E" width="200" height="200" loading="lazy"></a>' if ok and asin else ''
     price = f'<span class="pprice small" data-asin="{e(asin)}" hidden></span>' if ok and asin else ''
-    return f'<div class="grow product">{photo}<div class="who"><h3>{e(pr["name"])}</h3><p>{e(pr.get("verdict", ""))}</p>{price}</div><div class="side">{since}</div><div class="acts" style="align-items:center">{btn}</div></div>'
+    return f'<div class="grow product">{photo}<div class="who"><h3>{e(pr["name"])}</h3><p>{e(pr.get("verdict", ""))}</p>{rating_html(pr)}{price}</div><div class="side">{since}</div><div class="acts" style="align-items:center">{btn}</div></div>'
 
 def build_blog():
     if not HAS_BLOG: return
@@ -979,7 +1008,7 @@ def build_blog():
  {f'<section class="panel"><h3>More posts</h3>{"".join(f"<a class=chip href={q[chr(112)+chr(97)+chr(103)+chr(101)]}>{e(q[chr(116)+chr(105)+chr(116)+chr(108)+chr(101)])}</a>" for q in related)}</section>' if related else ''}
 </aside></div></div>'''
         page(p['page'], p.get('seo_title') or p['title'], (lambda d: d if len(d) <= 158 else d[:156].rsplit(' ', 1)[0] + '…')(p.get('description') or p.get('summary', p['title'])), 'blog', body, '<script src="assets/amz-images.js" defer></script>' if prods else '',
-             ld={'type': 'BlogPosting', 'headline': p['title'], 'date': str(p['date'])[:10], 'image': f'{SITE_URL}/images/{p["hero"]}' if hero else ''})
+             ld={'type': 'BlogPosting', 'headline': p['title'], 'date': str(p['date'])[:10], 'image': f'{SITE_URL}/images/{p["hero"]}' if hero else '', 'products': prods})
     # index
     def card(p):
         return f'<a class="lk" href="{p["page"]}"><span class="badge">{e(p.get("category",""))} · {fmt_date(p["date"])}</span><strong>{e(p["title"])}</strong><span>{e(p.get("summary",""))}</span></a>'
