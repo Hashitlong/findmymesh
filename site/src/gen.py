@@ -748,7 +748,7 @@ def build_software():
     body = band(pagehead('Software', 'Official apps and tools first, then community projects. Community projects are run by volunteers and are not supported by the MeshCore project.', [('index.html','Home'),('learn.html','Learn'),(None,'Software')]), 23)
     for t, b, items in TOOLS:
         body += f'<div class="wrap section"><div class="section-head"><h2>{e(t)}</h2><p class="sub">{e(b)}</p></div><div class="links">{"".join(lk(*i) for i in items)}</div></div>'
-    body += post_links(['how-to-flash-meshcore-firmware', 'meshcore-analyzers-and-observers'], 'How to use them')
+    body += post_links(['meshcore-apps-compared', 'how-to-flash-meshcore-firmware', 'meshcore-analyzers-and-observers'], 'How to use them')
     body += f'<div class="wrap"><p class="small sub" style="margin-top:20px">Each project checked on {CHECKED_H}: the page exists and the project is not archived.</p></div>'
     page('software.html', 'MeshCore software and tools', 'Official MeshCore apps, the web flasher, community firmware, live map software, analyzers, Home Assistant integration and developer libraries.', 'learn', body)
 
@@ -761,7 +761,7 @@ def build_learn():
 {lk_int("glossary.html","Glossary","Companion, repeater, room server, SF, BW, CR and more, in plain English.")}
 {lk_int("software.html","Software","Apps, firmware, maps, analyzers and libraries.")}
 {lk_int("board-power.html","Board power vs draw","Transmit power and current draw for every MeshCore board, from the makers' datasheets.") if POWER else ''}
-{"".join(lk_int(p["page"], p["title"], p.get("summary", "")) for sl in ['how-to-flash-meshcore-firmware', 'meshcore-repeater-setup-cli-commands', 'meshcore-analyzers-and-observers'] for p in POSTS if p["slug"] == sl)}
+{"".join(lk_int(p["page"], p["title"], p.get("summary", "")) for sl in ['how-to-flash-meshcore-firmware', 'meshcore-apps-compared', 'meshcore-channels-explained', 'meshcore-range-how-far', 'meshcore-repeater-setup-cli-commands', 'meshcore-analyzers-and-observers', 'meshcore-vs-reticulum'] for p in POSTS if p["slug"] == sl)}
 {lk_int("videos.html","Videos","Walkthroughs and builds worth watching.")}
 </div></div>
 <div class="wrap section">{NAME_NOTE}</div>
@@ -789,7 +789,7 @@ def build_start():
 <div class="wrap section"><div class="cols"><div class="main">{what}</div>
 <aside><section class="panel"><h3>Already decided?</h3><a class="chip" href="gear.html">Pick a device</a><a class="chip" href="near-me.html">Find your local group</a><a class="chip" href="meshcore-vs-meshtastic.html">Compare with Meshtastic</a></section></aside></div></div>
 <div class="wrap section" id="setup"><div class="section-head"><h2>Set up your first radio</h2><p class="sub">Checked against the official docs on {fmt_date((GUIDES or {}).get("checked", CHECKED))}.</p></div>{setup}</div>
-{post_links(['how-to-flash-meshcore-firmware'], 'More detail')}'''
+{post_links(['how-to-flash-meshcore-firmware', 'meshcore-apps-compared', 'meshcore-channels-explained', 'meshcore-range-how-far'], 'More detail')}'''
     page('start.html', 'What is MeshCore? How to get started', 'What MeshCore is, what you need, and a step-by-step guide to flashing a radio, pairing your phone and sending your first message in the U.S.', 'start', body)
 
 def build_vs():
@@ -799,6 +799,7 @@ def build_vs():
         inner = (f'<p class="prose">{e(v.get("intro",""))}</p>' if v.get('intro') else '') + tbl + f'<div class="prose">{"".join(f"<p>{e(p)}</p>" for p in v.get("paragraphs", []))}</div>' + sources(v.get('sources')) + '<p class="prose small sub">Related: our sister site Prepped Gear compares the two from an emergency-communications angle in <a href="https://preppedgear.com/meshcore-vs-meshtastic/">MeshCore vs Meshtastic: routing, apps, hardware</a>.</p>'
     else: inner = PENDING
     body = band(pagehead('MeshCore vs Meshtastic', 'The two big LoRa mesh projects, compared on what each one documents. Many U.S. groups run both.', [('index.html','Home'),('start.html','Get started'),(None,'MeshCore vs Meshtastic')]), 37) + f'<div class="wrap section">{inner}</div>'
+    body += post_links(['meshcore-vs-reticulum'], 'Other comparisons')
     page('meshcore-vs-meshtastic.html', 'MeshCore vs Meshtastic', 'MeshCore and Meshtastic compared side by side: routing, repeaters, hop limits, apps, hardware and which to choose.', 'start', body)
 
 def terrain_svg():
@@ -828,7 +829,7 @@ def build_repeaters():
     body = band(pagehead('Build a MeshCore repeater', 'Repeaters carry messages between radios that can\'t reach each other. A good one, up high, can connect a whole county.', [('index.html','Home'),('learn.html','Learn'),(None,'Repeaters')]), 41) + f'''
 <div class="wrap section"><figure style="margin:0" class="flow">{terrain_svg()}<figcaption class="small sub">Height beats power. A repeater with a clear view of both radios relays what the hill blocks.</figcaption></figure></div>
 <div class="wrap section flow">{inner}</div>
-{post_links(['meshcore-repeater-setup-cli-commands', 'how-to-flash-meshcore-firmware', 'meshcore-analyzers-and-observers'])}
+{post_links(['meshcore-repeater-setup-cli-commands', 'how-to-flash-meshcore-firmware', 'meshcore-range-how-far', 'meshcore-analyzers-and-observers'])}
 <div class="wrap section"><div class="callout"><strong>Before you mount anything</strong><p>Ask your <a href="near-me.html">local group</a> where repeaters are needed and which settings they use. A repeater on the wrong settings can't talk to anyone.</p></div></div>'''
     page('repeaters.html', 'How to build a MeshCore repeater', 'How to set up a MeshCore repeater: flashing, configuration commands, radio settings, placement and solar builds.', 'learn', body)
 
@@ -836,6 +837,7 @@ def build_glossary():
     gl = (GUIDES or {}).get('glossary')
     inner = ('<dl class="gloss">' + ''.join(f'<div id="{slug(t["term"])}"><dt>{e(t["term"])}</dt><dd>{e(t["definition"])}</dd></div>' for t in sorted(gl['terms'], key=lambda t: t['term'].lower())) + '</dl>' + sources(gl.get('sources'))) if gl else PENDING
     body = band(pagehead('MeshCore glossary', 'The words you will run into, in plain English.', [('index.html','Home'),('learn.html','Learn'),(None,'Glossary')]), 43) + f'<div class="wrap section">{inner}</div>'
+    body += post_links(['meshcore-channels-explained', 'meshcore-apps-compared'], 'Explained in more detail')
     page('glossary.html', 'MeshCore glossary', 'Plain-English definitions of MeshCore terms: companion, repeater, room server, observer, advert, SF, BW, CR, path hash and more.', 'learn', body)
 
 def build_gear():
@@ -991,6 +993,7 @@ def build_power():
 {f'<div class="wrap section"><div class="section-head"><h2>Draw published, transmit power not</h2><p class="sub">{len(draw_only)} boards.</p></div>{table(draw_only)}</div>' if draw_only else ''}
 <div class="wrap section"><div class="section-head"><h2>Nothing published</h2></div><p class="prose">The makers of these boards publish no transmit power and no current figure that we could find on their own pages: {", ".join(e(b["board"]) for b in nothing)}. Most use the same SX1262 radio as the boards above, which tops out at 22 dBm on its own, but we only list what a maker states.</p>
 <p class="small sub">Spotted a figure we missed, or a maker page that changed? <a href="add.html">Tell us</a>.</p></div>'''
+    body += post_links(['meshcore-range-how-far'], 'What power buys you')
     page('board-power.html', 'MeshCore boards compared: transmit power vs power draw', f'Transmit power and current draw for {len(B)} MeshCore boards, from the makers\' own datasheets: which boards are loud, which sip power, and the few that do both.', 'gear', body)
 
 def build_tested():
