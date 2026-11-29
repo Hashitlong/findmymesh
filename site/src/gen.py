@@ -306,7 +306,11 @@ def schema(fname, full_title, desc, ld=None):
         post = {'@type': 'BlogPosting', 'headline': ld.get('headline', full_title)[:110], 'description': desc, 'url': url,
                 'mainEntityOfPage': url, 'datePublished': ld['date'], 'author': {'@type': 'Person', '@id': f'{SITE_URL}/about#roger', 'name': AUTHOR_NAME, 'url': f'{SITE_URL}/about#roger', 'description': AUTHOR_BLURB}, 'publisher': {'@id': org['@id']},
                 'isPartOf': {'@id': site['@id']}}
-        post['dateModified'] = ld.get('modified') or ld['date']
+        def _iso(d):  # date only -> full timestamp at the 6:17 AM Eastern publish time, with the right UTC offset
+            d = str(d)[:10]
+            return _dt.datetime.strptime(d + ' 06:17', '%Y-%m-%d %H:%M').replace(tzinfo=_zi.ZoneInfo('America/New_York')).isoformat()
+        post['datePublished'] = _iso(ld['date'])
+        post['dateModified'] = _iso(ld.get('modified') or ld['date'])
         post['image'] = ld.get('image') or f'{SITE_URL}/assets/og.png'
         crumbs = {'@type': 'BreadcrumbList', 'itemListElement': [
             {'@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': f'{SITE_URL}/'},
