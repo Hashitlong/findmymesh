@@ -1,5 +1,6 @@
 ---
 title: The best MeshCore companion radios, from what I actually carry
+seo_title: The best MeshCore companion radios I actually carry
 date: 2026-11-01
 summary: Six companions I've run on the Lake Norman mesh, ranked by what they're good at. There is no single best one; there is a best one for how you use it.
 category: Comparisons
