@@ -1,6 +1,7 @@
 ---
 title: Best boards for a MeshCore repeater: why nRF52 wins on a roof
 date: 2026-11-10
+videos: tzdvjHSM0nM, 1ZXBNTYh5lI
 summary: A repeater runs 24 hours a day on whatever power you can get to it. That one fact decides the board. Here is what I put up and why.
 category: Comparisons
 products:

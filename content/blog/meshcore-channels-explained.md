@@ -3,6 +3,7 @@ title: MeshCore channels explained: public, hashtag and private
 seo_title: MeshCore channels explained: public, hashtag, private
 description: How MeshCore channels work: the public channel, hashtag channels like #test, and private channels. Who can read each one, how to join, and how far they travel.
 date: 2026-12-18
+videos: wdQ6CvAJTXY, cqCtyrPX2Yc
 summary: MeshCore has three kinds of channel, and only one of them is private. Here is how each works, how to join one, and why your message may not travel as far as you expect.
 category: How-to
 ---

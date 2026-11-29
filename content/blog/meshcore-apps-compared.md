@@ -3,6 +3,7 @@ title: MeshCore apps compared: phone, web, desktop, T-Deck and command line
 seo_title: MeshCore apps compared: phone, web, desktop and CLI
 description: Every way to use MeshCore compared: the official phone, web and desktop app, T-Deck firmware and the command line. What each costs and what it needs.
 date: 2026-12-15
+videos: hdri8JJZtAw, PeThXmxLE4k
 summary: There is one official app, and it runs almost everywhere. Here is what it does on each platform, what costs money, and when you'd want the T-Deck firmware or a command line instead.
 category: How-to
 ---

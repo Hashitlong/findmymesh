@@ -1,6 +1,7 @@
 ---
 title: Solar MeshCore repeater: the parts list I use
 date: 2026-11-13
+videos: sLOg2cZwBik, 9dhQX9REdWM
 summary: Every part in the box, with the reason it's there. Buy this list once and you have a repeater that runs through the winter.
 category: Builds
 products:

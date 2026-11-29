@@ -2,6 +2,7 @@
 title: Running a MeshCore room server: what it is and what to put it on
 seo_title: MeshCore room server: what it is and what to run it on
 date: 2026-11-16
+videos: zer-1Xlf0MA, ITEiZhItdTQ
 summary: A room server is a bulletin board for your mesh. It needs power, a decent spot, and almost nothing else. The boards you already have are fine.
 category: How-to
 products:

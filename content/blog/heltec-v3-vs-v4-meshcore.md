@@ -1,6 +1,7 @@
 ---
 title: Heltec V3 vs V4 for MeshCore: what the extra money buys
 date: 2026-11-07
+videos: dK7tYbWNETw
 summary: The V4 is the same board with a better radio, a protected screen and a solar input. Whether that is worth it depends entirely on what you're plugging it into.
 category: Comparisons
 products:

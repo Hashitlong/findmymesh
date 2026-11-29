@@ -2,6 +2,7 @@
 title: 915 MHz antennas for MeshCore: what to buy for a pocket, a window and a roof
 seo_title: 915 MHz antennas for MeshCore: pocket, window and roof
 date: 2026-11-04
+videos: 36P6zC7AB_w
 summary: The antenna is the biggest range upgrade you can make and the cheapest. Three picks, one for each place a radio lives, and the mistakes that waste the money.
 category: How-to
 products:

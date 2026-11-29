@@ -3,6 +3,7 @@ title: MeshCore analyzers and observers: what they show and how to set one up
 seo_title: MeshCore analyzers and observers: how to set one up
 description: What a MeshCore analyzer shows, what an observer shares, and how to set up an observer for LetsMesh, CoreScope or your local live map.
 date: 2026-12-08
+videos: Vq86mr8kTR0, 8ABGCAx8Oig
 summary: An analyzer is a website that shows what your mesh is doing. An observer is the radio that feeds it. Here is what each one does, what it shares, and what it takes to run one.
 category: How-to
 ---

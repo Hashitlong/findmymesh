@@ -3,6 +3,7 @@ title: How to flash MeshCore firmware with the web flasher (U.S. settings includ
 seo_title: How to flash MeshCore firmware (web flasher, U.S. settings)
 description: Flash MeshCore with the web flasher: each step, the U.S. radio settings to apply afterward, updating without wiping the radio, and fixes when it fails.
 date: 2026-12-04
+videos: ems9_XvdPX8, axMCA7GTvt0
 summary: Flashing MeshCore takes a USB cable, a desktop browser and about ten minutes. Here is each step, the U.S. radio settings to apply afterward, and how to update later without wiping the radio.
 category: How-to
 ---

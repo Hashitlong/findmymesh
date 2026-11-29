@@ -361,6 +361,7 @@ def page(fname, title, desc, cur, body, scripts='', ld=None):
 <link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon.ico" sizes="32x32"><link rel="apple-touch-icon" href="assets/icon-180.png"><link rel="manifest" href="site.webmanifest"><meta name="theme-color" content="#b4541a">
 <meta property="og:image" content="{SITE_URL + "/" if SITE_URL else ""}assets/og.png">
 {GA_TAG if SITE_URL and not NOINDEX else ''}{schema(fname, full_title, desc, ld)}'''
+    if 'data-yt="' in body and 'youtube-nocookie' not in scripts: scripts += VPLAY
     content = f'{header(cur)}\n<main id="main">{body}</main>\n{footer()}\n{scripts}'
     PAGES[fname] = (head, content)
 
@@ -726,6 +727,7 @@ def build_maps():
 <div class="cols"><div class="main prose"><p>An <strong>observer</strong> is a MeshCore radio connected to a computer that uploads every packet it hears. Regional maps draw their lines from those uploads, so an area with no observer stays dark even if it has repeaters.</p>
 <ol class="steps"><li><h3>Ask your local group</h3><p>Find out which MQTT server their map uses. <a href="near-me.html">Find your group</a>.</p></li><li><h3>Set up the uploader</h3><p>Connect a radio to an always-on computer and run <a href="https://github.com/cisien/meshcoretomqtt" target="_blank" rel="noopener">meshcoretomqtt</a>, the common observer script.</p></li><li><h3>No map yet? Run one</h3><p>Use <a href="https://github.com/yellowcooln/meshcore-mqtt-live-map" target="_blank" rel="noopener">meshcore-mqtt-live-map</a> or <a href="https://github.com/Kpa-clawbot/CoreScope" target="_blank" rel="noopener">CoreScope</a>. Then <a href="add.html">tell us</a> so we can list it.</p></li></ol></div></div></div>'''
     body += f'<div class="wrap section"><div class="cols"><div class="main"><div class="section-head"><h2>Get on the map yourself</h2></div><p class="prose">Everything on these maps is a radio somebody bought and switched on. A companion radio gets you messaging; a repeater on a roof puts a new dot on the map.</p></div><aside>{gear_panel()}</aside></div></div>'
+    body += watch(['Vq86mr8kTR0', 'WlCpPShSOu8', 'CW9lhk7dkKc'], 'Observers and coverage mapping on video')
     body += post_links(['meshcore-analyzers-and-observers'], 'More on observers')
     page('live-maps.html', 'MeshCore map of the USA: live traffic, node and repeater maps', f'MeshCore maps for the U.S.: {len(wm)} regional live traffic, node and coverage maps, the national node map, repeater counts by state, and how to put your area on the map.', 'maps', body)
 
@@ -789,6 +791,7 @@ def build_start():
 <div class="wrap section"><div class="cols"><div class="main">{what}</div>
 <aside><section class="panel"><h3>Already decided?</h3><a class="chip" href="gear.html">Pick a device</a><a class="chip" href="near-me.html">Find your local group</a><a class="chip" href="meshcore-vs-meshtastic.html">Compare with Meshtastic</a></section></aside></div></div>
 <div class="wrap section" id="setup"><div class="section-head"><h2>Set up your first radio</h2><p class="sub">Checked against the official docs on {fmt_date((GUIDES or {}).get("checked", CHECKED))}.</p></div>{setup}</div>
+{watch(['XXWl8v6Jvk4', 'TDBkIk2LsPk', 'hdri8JJZtAw'], 'Watch someone do it')}
 {post_links(['how-to-flash-meshcore-firmware', 'meshcore-apps-compared', 'meshcore-channels-explained', 'meshcore-range-how-far'], 'More detail')}'''
     page('start.html', 'What is MeshCore? How to get started', 'What MeshCore is, what you need, and a step-by-step guide to flashing a radio, pairing your phone and sending your first message in the U.S.', 'start', body)
 
@@ -799,6 +802,7 @@ def build_vs():
         inner = (f'<p class="prose">{e(v.get("intro",""))}</p>' if v.get('intro') else '') + tbl + f'<div class="prose">{"".join(f"<p>{e(p)}</p>" for p in v.get("paragraphs", []))}</div>' + sources(v.get('sources')) + '<p class="prose small sub">Related: our sister site Prepped Gear compares the two from an emergency-communications angle in <a href="https://preppedgear.com/meshcore-vs-meshtastic/">MeshCore vs Meshtastic: routing, apps, hardware</a>.</p>'
     else: inner = PENDING
     body = band(pagehead('MeshCore vs Meshtastic', 'The two big LoRa mesh projects, compared on what each one documents. Many U.S. groups run both.', [('index.html','Home'),('start.html','Get started'),(None,'MeshCore vs Meshtastic')]), 37) + f'<div class="wrap section">{inner}</div>'
+    body += watch(['dhdWNXGGeE8', 'guDoKGs02Us', 'tXoAhebQc0c'], 'Watch the comparison')
     body += post_links(['meshcore-vs-reticulum'], 'Other comparisons')
     page('meshcore-vs-meshtastic.html', 'MeshCore vs Meshtastic', 'MeshCore and Meshtastic compared side by side: routing, repeaters, hop limits, apps, hardware and which to choose.', 'start', body)
 
@@ -829,6 +833,7 @@ def build_repeaters():
     body = band(pagehead('Build a MeshCore repeater', 'Repeaters carry messages between radios that can\'t reach each other. A good one, up high, can connect a whole county.', [('index.html','Home'),('learn.html','Learn'),(None,'Repeaters')]), 41) + f'''
 <div class="wrap section"><figure style="margin:0" class="flow">{terrain_svg()}<figcaption class="small sub">Height beats power. A repeater with a clear view of both radios relays what the hill blocks.</figcaption></figure></div>
 <div class="wrap section flow">{inner}</div>
+{watch(['axMCA7GTvt0', 'P1np2ykf6ww', 'Xqy5cRqZKdU'], 'Watch a repeater being set up')}
 {post_links(['meshcore-repeater-setup-cli-commands', 'how-to-flash-meshcore-firmware', 'meshcore-range-how-far', 'meshcore-analyzers-and-observers'])}
 <div class="wrap section"><div class="callout"><strong>Before you mount anything</strong><p>Ask your <a href="near-me.html">local group</a> where repeaters are needed and which settings they use. A repeater on the wrong settings can't talk to anyone.</p></div></div>'''
     page('repeaters.html', 'How to build a MeshCore repeater', 'How to set up a MeshCore repeater: flashing, configuration commands, radio settings, placement and solar builds.', 'learn', body)
@@ -881,6 +886,18 @@ def build_gear():
 </div></div>
 <div class="wrap section"><div class="section-head"><h2>U.S. sellers</h2><p class="sub">Each site opened on {CHECKED_H} and confirmed to mention MeshCore. We don't vouch for any seller. Make sure any radio you buy is set within U.S. power limits.</p></div><div class="links">{sell}</div>{'' if sell else '<p class="small sub">No U.S. sellers verified yet. <a href="add.html">Add your shop</a>.</p>'}</div>'''
     page('gear.html', 'MeshCore devices and where to buy', 'Which radios run MeshCore, what to check before you buy in the U.S., and where to buy: board makers and U.S. sellers.', 'gear', body)
+
+VPLAY = '''<script>
+document.addEventListener('click',function(ev){var a=ev.target.closest('.vthumb');if(!a)return;var f=a.closest('.vframe');if(!f||!f.dataset.yt)return;ev.preventDefault();
+var i=document.createElement('iframe');i.src='https://www.youtube-nocookie.com/embed/'+f.dataset.yt+'?autoplay=1&rel=0';i.title=a.getAttribute('aria-label').replace(/^Play: /,'');i.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';i.allowFullscreen=true;i.referrerPolicy='strict-origin-when-cross-origin';f.replaceChildren(i);});
+</script>'''
+def watch_cards(ids):
+    """Video cards for the given YouTube ids, taken only from the checked list in content/videos.json."""
+    by = {x.get('video_id'): x for x in (VIDEOS or {}).get('videos', []) if safe(x.get('url'))}
+    return ''.join(video_card(by[i]) for i in ids if i in by)
+def watch(ids, heading='Worth watching'):
+    cards = watch_cards(ids)
+    return f'<div class="wrap section"><div class="section-head"><h2>{e(heading)}</h2><p class="sub">Made by the creators credited under each one, not by us. <a href="videos.html">All videos</a></p></div><div class="vgrid">{cards}</div></div>' if cards else ''
 
 def video_card(x):
     vid = x.get('video_id') or re.search(r'v=([\w-]+)', x['url']).group(1)
@@ -993,6 +1010,7 @@ def build_power():
 {f'<div class="wrap section"><div class="section-head"><h2>Draw published, transmit power not</h2><p class="sub">{len(draw_only)} boards.</p></div>{table(draw_only)}</div>' if draw_only else ''}
 <div class="wrap section"><div class="section-head"><h2>Nothing published</h2></div><p class="prose">The makers of these boards publish no transmit power and no current figure that we could find on their own pages: {", ".join(e(b["board"]) for b in nothing)}. Most use the same SX1262 radio as the boards above, which tops out at 22 dBm on its own, but we only list what a maker states.</p>
 <p class="small sub">Spotted a figure we missed, or a maker page that changed? <a href="add.html">Tell us</a>.</p></div>'''
+    body += watch(['36P6zC7AB_w'], 'Power, decibels and range on video')
     body += post_links(['meshcore-range-how-far'], 'What power buys you')
     page('board-power.html', 'MeshCore boards compared: transmit power vs power draw', f'Transmit power and current draw for {len(B)} MeshCore boards, from the makers\' own datasheets: which boards are loud, which sip power, and the few that do both.', 'gear', body)
 
@@ -1057,6 +1075,7 @@ def build_blog():
  {AMZ_DISCLOSURE if prods else ''}
  {hero}
  <div class="prose post">{body_html}</div>
+ {(lambda c: f'<div class="section-head"><h2>Worth watching</h2><p class="sub">Made by the creators credited under each one, not by us.</p></div><div class="vgrid">{c}</div>' if c else '')(watch_cards([v.strip() for v in p.get('videos', '').split(',') if v.strip()]))}
  {f'<div class="section-head"><h2>The gear in this post</h2></div><div class="rows">{"".join(product_box(pr) for pr in prods)}</div>{AMZ_DISCLOSURE}' if prods else ''}
 </div><aside>
  <section class="panel"><h3>About the author</h3><p class="small"><strong>{AUTHOR_NAME}</strong> is a MeshCore enthusiast in Mooresville, North Carolina. He runs Find My Mesh and is putting up repeaters around the Lake Norman area. <a href="about.html#roger">More about Roger</a>.</p></section>

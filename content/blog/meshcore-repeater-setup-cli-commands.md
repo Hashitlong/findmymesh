@@ -3,6 +3,7 @@ title: MeshCore repeater setup and CLI commands: a cheat sheet
 seo_title: MeshCore repeater setup and CLI commands cheat sheet
 description: MeshCore repeater setup commands in order, the full CLI command list by job, the default admin and guest passwords, and what only works over USB.
 date: 2026-12-11
+videos: axMCA7GTvt0, P1np2ykf6ww, rbx5Htf1mqk
 summary: The commands you need to set up a MeshCore repeater, in the order to run them, then the rest grouped by job. Includes the default passwords and the settings that only work over USB.
 category: How-to
 ---

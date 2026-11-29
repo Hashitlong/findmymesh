@@ -3,6 +3,7 @@ title: MeshCore vs Reticulum: a messaging mesh and a networking stack
 seo_title: MeshCore vs Reticulum: which off-grid network fits you
 description: MeshCore vs Reticulum compared from each project's own docs: what each is built for, the hardware it runs on, how it routes, and which one fits your use.
 date: 2026-12-22
+videos: 2YdCtrmKgWk
 summary: People compare them because both do off-grid messaging over LoRa. They are built for different jobs. Here is what each project says about itself, side by side.
 category: Comparisons
 ---

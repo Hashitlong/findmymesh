@@ -3,6 +3,7 @@ title: MeshCore range: how far it reaches and what decides it
 seo_title: MeshCore range: how far it reaches and why
 description: What sets MeshCore range: line of sight, antenna height, radio settings, power and repeaters. Includes a height-to-horizon table and how to check your own spot.
 date: 2026-12-29
+videos: 36P6zC7AB_w, Xqy5cRqZKdU
 summary: There is no single range figure for MeshCore, and anyone who gives you one is guessing about your hills. Here is what actually sets it, and how to find out for your own location.
 category: How-to
 ---

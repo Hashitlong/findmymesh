@@ -2,6 +2,7 @@
 title: What to buy first for MeshCore: two starter kits, one cheap and one you'll keep
 seo_title: What to buy first for MeshCore: two starter kits
 date: 2026-10-29
+videos: DjAvL1mFl-U, ZGD-gI-HmCw
 summary: You need a 915 MHz radio, the free app, a better antenna, and a repeater you can hear. Here is the exact shopping list for a first week, at two budgets.
 category: How-to
 products:
