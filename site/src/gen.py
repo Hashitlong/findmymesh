@@ -973,7 +973,7 @@ def build_tested():
             m = re.search(r'/dp/([A-Z0-9]{10})', i.get('amazon_url', '')); asin = m.group(1) if m else ''
             photo = f'<a class="pphoto" href="{e(i["amazon_url"])}" target="_blank" rel="sponsored noopener" aria-hidden="true" tabindex="-1"><img data-asin="{asin}" alt="{e(i["name"])}" src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27200%27 height=%27200%27%3E%3C/svg%3E" width="200" height="200" loading="lazy"></a>' if btn and asin else ''
             price = f'<span class="pprice small" data-asin="{asin}" hidden></span>' if photo else ''
-            inner += f'''<div class="grow product" id="{slug(i["name"])}" style="scroll-margin-top:90px">{photo}<div class="who"><h3>{e(i["name"])}</h3><p class="where">Used for: {e(i.get("used_for",""))}</p><p>{e(i.get("verdict",""))}</p>{rating_html(i)}{price}</div>
+            inner += f'''<div class="grow product" id="{slug(i["name"])}" style="scroll-margin-top:90px">{photo}<div class="who"><h3>{e(i["name"])}</h3>{f'<p class="where">Used for: {e(i["used_for"])}</p>' if i.get("used_for") else ""}<p>{e(i.get("verdict",""))}</p>{rating_html(i)}{price}</div>
 <div class="side">{f'<span class="small sub">Using since {e(i["tested_since"])}</span>' if i.get("tested_since") else ""}</div><div class="acts" style="align-items:center">{btn}</div></div>'''
         inner += '</div></div>'
     body = band(pagehead('Gear I use', f'Radios, boards, repeaters and antennas {owner} has bought and run, with notes on how each one did.', [('index.html','Home'),('gear.html','Gear'),(None,'Gear I use')], disclosure), 67) + inner + f'<div class="wrap section">{disclosure}</div>'

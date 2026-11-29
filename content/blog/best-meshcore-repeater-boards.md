@@ -7,9 +7,9 @@ products:
   - name: RAK WisBlock Mini Meshtastic Starter Kit (RAK4631, US915)
     amazon: https://www.amazon.com/dp/B0DFMMTQZM?tag=findmymesh-20
     verdict: My default rooftop board. nRF52840, lowest draw, battery and solar on the base board.
-  - name: Heltec Mesh Node T114 (kit with case and battery)
-    amazon: https://www.amazon.com/dp/B0F3X3WNJP?tag=findmymesh-20
-    verdict: Easiest nRF52 repeater for a first build. Screen, battery and solar connectors included.
+  - name: Heltec Mesh Node T096
+    amazon: https://www.amazon.com/dp/B0GXYWXXQC?tag=findmymesh-20
+    verdict: I own two. High transmit power on a board that sips current. GPS, screen, battery and solar connectors on the board.
   - name: Seeed XIAO nRF52840 & Wio-SX1262 Kit
     amazon: https://www.amazon.com/dp/B0FJWRHG8K?tag=findmymesh-20
     verdict: Smallest and cheapest. You supply everything else.
@@ -25,7 +25,7 @@ In MeshCore, only repeaters relay traffic. Your companion radios do not forward 
 
 ## The one rule: nRF52 for anything on a battery
 
-MeshCore boards come in two families. ESP32 boards (Heltec V3 and V4, T-Deck, T-Beam, Station G3) have Wi-Fi and a lot of horsepower, and they burn power at idle. nRF52840 boards (RAK4631, Heltec T114, Seeed XIAO nRF52840, T-Echo, Wio Tracker) have no Wi-Fi, less horsepower, and sip. A repeater does not need Wi-Fi or horsepower. It needs to sit there listening for months.
+MeshCore boards come in two families. ESP32 boards (Heltec V3 and V4, T-Deck, T-Beam, Station G3) have Wi-Fi and a lot of horsepower, and they burn power at idle. nRF52840 boards (RAK4631, Heltec T096 and T114, Seeed XIAO nRF52840, T-Echo, Wio Tracker) have no Wi-Fi, less horsepower, and sip. A repeater does not need Wi-Fi or horsepower. It needs to sit there listening for months.
 
 This is why nearly every solar repeater you see on the community map is an nRF52 board, and why the ESP32 boards on this list have "wall power" next to them.
 
@@ -35,13 +35,13 @@ The RAK4631 is an nRF52840 plus SX1262 on a small core module that plugs into a 
 
 Why it is my default: it has the lowest idle current of anything I have put on a roof, the modular connectors make a clean build, and RAK publishes real documentation. Two cautions. It ships flashed with Meshtastic, so you will reflash it before it does anything useful for MeshCore. And the Mini base's connectors are small; if you have big hands, buy the Basic kit.
 
-## Heltec Mesh Node T114
+## Heltec Mesh Node T096
 
-nRF52840 plus SX1262, with a 1.14-inch TFT screen and both a battery connector and a solar panel connector on the board. The kit linked above includes a case and a battery, which is most of a first repeater in one box. Heltec's own page names MeshCore, and the flasher lists it.
+nRF52840 plus SX1262 with a power amplifier, so it transmits at 28 dBm where most nRF52 boards stop at 22. It still has the nRF52's low draw: Heltec lists a sleep current of 12 µA. GPS is built in, there is a 0.96-inch screen, and the board has both a battery connector and a solar panel connector. Heltec's own page names MeshCore, and the flasher lists it.
 
-It draws a little more than the RAK because of the screen, and the screen is pointless on a roof; turn it off in config. For a first repeater, or one in an attic or a window where you want to glance at it, this is the easiest path.
+I own two. What I like is the combination: the power of an amplified board and the energy draw of an nRF52. The antenna connector is the small IPEX type, so plan on an IPEX-to-SMA pigtail for an outdoor antenna.
 
-Flashing note: the official flasher recommends the OTAFIX bootloader on the T114 before you rely on over-the-air updates. Do it before the board goes up.
+Flashing note: the official flasher recommends the OTAFIX bootloader on the T096 before you rely on over-the-air updates. Do it before the board goes up.
 
 ## Seeed XIAO nRF52840 and Wio-SX1262
 
@@ -57,11 +57,11 @@ It costs about what the RAK build costs by the time you have bought the panel, c
 
 ## Heltec WiFi LoRa 32 V4
 
-Here for one case: a repeater that has wall power, like a second-floor window or a shed with an outlet. The V4's amplified radio (27 to 28 dBm versus 22 dBm on an nRF52 board's SX1262) makes it a loud repeater, and on mains power its appetite doesn't matter. Put it on a battery and you will be climbing a ladder to swap it.
+Here for one case: a repeater that has wall power, like a second-floor window or a shed with an outlet. The V4's amplified radio (27 to 28 dBm versus 22 dBm on most nRF52 boards) makes it a loud repeater, and on mains power its appetite doesn't matter. Put it on a battery and you will be climbing a ladder to swap it.
 
 ## What I'd actually buy
 
-- First repeater, learning as you go: **T114 kit**.
+- A loud repeater that still runs on a small panel: **T096**.
 - Rooftop solar build: **RAK4631** with a 10 W panel and a Waveshare controller (parts list in the solar repeater article).
 - No desire to build anything: **P1-Pro**.
 - Indoor with an outlet: **Heltec V4**.
