@@ -111,15 +111,15 @@
       "name": "Heltec Mesh Node T096",
       "category": "Boards",
       "amazon_url": "https://www.amazon.com/dp/B0GXYWXXQC?tag=findmymesh-20",
-      "used_for": "",
+      "used_for": "Both companions and repeaters",
       "verdict": "I own two. I like the power and the energy draw: a 28 dBm transmitter on an nRF52840 board that sips current. GPS and a small screen are built in, with battery and solar connectors on the board.",
       "tested_since": "",
       "compare": {
-        "best_for": "High transmit power on a low-draw board",
+        "best_for": "High power on a low-draw board, as a companion or a repeater",
         "screen": "Yes, 0.96-inch TFT",
         "gps": "Yes",
         "power": "Battery and solar connectors",
-        "lives": "—"
+        "lives": "Carried or mounted"
       }
     },
     {
