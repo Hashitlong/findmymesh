@@ -40,11 +40,11 @@
       "family": "nRF52",
       "tx": "28±1 dBm",
       "tx_dbm": 28,
-      "tx_draw": "765 mA at 29 dBm; 415 mA at 22 dBm (915 MHz, 3.7 V)",
+      "tx_draw": "765 mA at full power; 415 mA at 22 dBm (915 MHz, 3.7 V)",
       "rx": "",
       "sleep": "13 µA",
       "source": "https://heltec.org/project/t096/",
-      "note": "Product page says 12 µA sleep; the datasheet says 13."
+      "note": "Rated 28±1 dBm. Heltec's datasheet labels the full-power row of its current table 29 dBm, which is inside that ±1. Product page says 12 µA sleep; the datasheet says 13."
     },
     {
       "board": "Heltec Mesh Node T1",

@@ -978,7 +978,7 @@ def build_power():
 <h2>What stands out</h2>
 <ul><li><strong>High power on a low-draw chip is a short list.</strong> Above 22 dBm on nRF52, the makers list the Heltec Mesh Node T096 (28 dBm), the Heltec MeshTower V2H and the RAK WisMesh 1W Booster (30 dBm), the GAT562 30S, and the build-it-yourself Ikoka Stick.</li>
 <li><strong>Listening is where ESP32 boards lose.</strong> Heltec lists 90 mA for the V3 and 75 mA for the V4 while receiving. Most nRF52 boards that publish a figure sit between about 8 and 20 mA.</li>
-<li><strong>Loud costs current.</strong> The same T096 that draws 415 mA at 22 dBm draws 765 mA at its top setting. Run a repeater at the power it needs, not the power it has.</li>
+<li><strong>Loud costs current.</strong> The same T096 that draws 415 mA at 22 dBm draws 765 mA at its full 28 dBm. Run a repeater at the power it needs, not the power it has.</li>
 <li><strong>Many makers publish nothing.</strong> {len(nothing)} of the {len(B)} boards here have no transmit power or current figure on the maker's own pages.</li></ul>
 </div><aside>
 <section class="panel"><h3>Before you compare</h3><p class="small">These are the makers' own figures, not measurements on MeshCore. Each maker tests differently: different voltages, firmware and settings, and some quote the radio module alone. Compare boards from the same maker with confidence, and boards from different makers with care. Notes under each board say what its numbers cover.</p></section>
