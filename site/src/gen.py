@@ -304,7 +304,7 @@ def schema(fname, full_title, desc, ld=None):
         graph = [dict(site, description=desc, publisher={'@id': org['@id']}), org]
     elif ld and ld.get('type') == 'BlogPosting':
         post = {'@type': 'BlogPosting', 'headline': ld.get('headline', full_title)[:110], 'description': desc, 'url': url,
-                'mainEntityOfPage': url, 'datePublished': ld['date'], 'author': {'@id': org['@id']}, 'publisher': {'@id': org['@id']},
+                'mainEntityOfPage': url, 'datePublished': ld['date'], 'author': {'@type': 'Person', '@id': f'{SITE_URL}/about#roger', 'name': AUTHOR_NAME, 'url': f'{SITE_URL}/about#roger', 'description': AUTHOR_BLURB}, 'publisher': {'@id': org['@id']},
                 'isPartOf': {'@id': site['@id']}}
         post['dateModified'] = ld.get('modified') or ld['date']
         post['image'] = ld.get('image') or f'{SITE_URL}/assets/og.png'
@@ -317,6 +317,8 @@ def schema(fname, full_title, desc, ld=None):
         graph = [{'@type': 'WebPage', 'name': full_title, 'description': desc, 'url': url, 'isPartOf': {'@id': site['@id']}}, site]
     return '\n<script type="application/ld+json">' + json.dumps({'@context': 'https://schema.org', '@graph': graph}, ensure_ascii=False).replace('</', '<\\/') + '</script>'
 
+AUTHOR_NAME = 'Roger Johnson'
+AUTHOR_BLURB = 'MeshCore enthusiast in Mooresville, North Carolina, and the person behind Find My Mesh.'
 PAGES = {}
 def page(fname, title, desc, cur, body, scripts='', ld=None):
     full_title = title if (title == NAME or fname == 'index.html') else f'{title} · {NAME}'
@@ -882,7 +884,7 @@ def build_about():
 <div class="section-head" id="disclosures"><h2>Disclosures and privacy</h2></div><p class="prose"><strong>Affiliate links.</strong> Find My Mesh is a participant in the Amazon Services LLC Associates Program, an affiliate advertising program designed to provide a means for sites to earn advertising fees by advertising and linking to Amazon.com. As an Amazon Associate I earn from qualifying purchases. Affiliate links appear only on the gear and review pages, are marked "Paid link", and never influence which groups are listed or how they are ranked. Product photos, titles and prices on those pages come from Amazon's Creators API; prices are shown with the time they were fetched and may have changed by the time you buy.</p><p class="prose"><strong>Privacy.</strong> This site has no accounts and no advertising network. It uses Google Analytics to count visits and to see which pages and affiliate links get used; Google's own privacy policy covers that data. The listing form sends what you type to the site owner and nothing else. Amazon may set cookies when you click an affiliate link, under Amazon's own privacy policy. Node counts on the state pages come from a daily snapshot of the public MeshCore community map (map.meshcore.io) and include no personal information.</p>
 </div><aside><section class="panel"><h3>Last full check</h3><p class="mono" style="font-size:24px">{CHECKED_H}</p><p class="small sub">Discord invites expire and small groups go quiet, so links are rechecked regularly.</p></section>
 <section class="panel"><h3>Independent</h3><p class="small">This directory is not run by or affiliated with the MeshCore project. For official information go to <a href="https://meshcore.io/" target="_blank" rel="noopener">meshcore.io</a>.</p></section>
-<section class="panel"><h3>Who runs this</h3><p class="small">Find My Mesh is run by <strong>Roger Johnson</strong> in Mooresville, North Carolina. Roger spent about 17 years in NASCAR as a car chief and crew chief, holds a private pilot certificate, and now owns <a href="https://mooresvillemarketing.com/">Mooresville Marketing</a>, a web and digital marketing agency in Mooresville. He got into MeshCore the way most people do: one radio, then a repeater on the roof, then wondering why the good information was scattered across so many regional sites. This directory is the fix.</p><p class="small">He's putting up repeaters around the Lake Norman area and testing a lot of gear along the way; the <a href="gear.html">gear pages</a> and {'<a href="blog.html">reviews</a>' if HAS_BLOG else 'reviews'} come from that.</p><p class="small">Corrections, additions and takedown requests: use the <a href="add.html">listing form</a>.</p></section></aside></div></div>
+<section class="panel" id="roger"><h3>Who runs this</h3><p class="small">Find My Mesh is run by <strong>Roger Johnson</strong> in Mooresville, North Carolina. Roger spent about 17 years in NASCAR as a car chief and crew chief, holds a private pilot certificate, and now owns <a href="https://mooresvillemarketing.com/">Mooresville Marketing</a>, a web and digital marketing agency in Mooresville. He got into MeshCore the way most people do: one radio, then a repeater on the roof, then wondering why the good information was scattered across so many regional sites. This directory is the fix.</p><p class="small">He's putting up repeaters around the Lake Norman area and testing a lot of gear along the way; the <a href="gear.html">gear pages</a> and {'<a href="blog.html">reviews</a>' if HAS_BLOG else 'reviews'} come from that.</p><p class="small">Corrections, additions and takedown requests: use the <a href="add.html">listing form</a>.</p></section></aside></div></div>
 <div class="wrap section">{NAME_NOTE}</div>'''
     page('about.html', 'How we verify MeshCore listings', 'How Find My Mesh verifies every MeshCore group listing: links opened, Discord invites checked, Facebook groups confirmed, settings from the source.', 'about', body)
 
@@ -961,14 +963,15 @@ def build_blog():
         prods = p.get('products') or []
         hero = f'<figure style="margin:0"><img src="images/{e(p["hero"])}" alt="{e(p["title"])}" style="width:100%;border-radius:var(--r)"></figure>' if p.get('hero') and os.path.exists(f'{CONTENT}/images/{p["hero"]}') else ''
         related = [q for q in POSTS if q is not p][:3]
-        body = band(pagehead(e(p['title']), e(p.get('summary', '')), [('index.html', 'Home'), ('blog.html', 'Blog'), (None, p['title'])], f'<p class="small sub">{e(p.get("category",""))} · {fmt_date(p["date"])}</p>'), sum(map(ord, p['slug'])) % 60) + f'''
+        body = band(pagehead(e(p['title']), e(p.get('summary', '')), [('index.html', 'Home'), ('blog.html', 'Blog'), (None, p['title'])], f'<p class="small sub">By <a href="about.html#roger">{AUTHOR_NAME}</a> · {e(p.get("category",""))} · {fmt_date(p["date"])}</p>'), sum(map(ord, p['slug'])) % 60) + f'''
 <div class="wrap section"><div class="cols"><div class="main">
  {AMZ_DISCLOSURE if prods else ''}
  {hero}
  <div class="prose post">{body_html}</div>
  {f'<div class="section-head"><h2>The gear in this post</h2></div><div class="rows">{"".join(product_box(pr) for pr in prods)}</div>{AMZ_DISCLOSURE}' if prods else ''}
 </div><aside>
- <section class="panel"><h3>About these reviews</h3><p class="small">Everything reviewed here was bought and run by the author, usually for months, on a real mesh. Opinions are the author's own. <a href="about.html">How this site works</a>.</p></section>
+ <section class="panel"><h3>About the author</h3><p class="small"><strong>{AUTHOR_NAME}</strong> is a MeshCore enthusiast in Mooresville, North Carolina. He runs Find My Mesh and is putting up repeaters around the Lake Norman area. <a href="about.html#roger">More about Roger</a>.</p></section>
+ {'<section class="panel"><h3>About these reviews</h3><p class="small">Everything reviewed here was bought and run by the author, usually for months, on a real mesh. Opinions are the author&#39;s own. <a href="about.html">How this site works</a>.</p></section>' if prods else ''}
  {f'<section class="panel"><h3>More posts</h3>{"".join(f"<a class=chip href={q[chr(112)+chr(97)+chr(103)+chr(101)]}>{e(q[chr(116)+chr(105)+chr(116)+chr(108)+chr(101)])}</a>" for q in related)}</section>' if related else ''}
 </aside></div></div>'''
         page(p['page'], p.get('seo_title') or p['title'], (lambda d: d if len(d) <= 158 else d[:156].rsplit(' ', 1)[0] + '…')(p.get('description') or p.get('summary', p['title'])), 'blog', body, '<script src="assets/amz-images.js" defer></script>' if prods else '',
