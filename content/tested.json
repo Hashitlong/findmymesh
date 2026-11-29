@@ -108,21 +108,6 @@
       }
     },
     {
-      "name": "Heltec Mesh Node T114 (kit with case and battery)",
-      "category": "Boards",
-      "amazon_url": "https://www.amazon.com/dp/B0F3X3WNJP?tag=findmymesh-20",
-      "used_for": "Battery repeater and companion",
-      "verdict": "nRF52840 + SX1262 with battery and solar connectors on the board. Sips power. Good first repeater board if you want a screen.",
-      "tested_since": "",
-      "compare": {
-        "best_for": "A first battery repeater",
-        "screen": "Optional",
-        "gps": "Optional",
-        "power": "Battery and solar connectors",
-        "lives": "Roof or pocket"
-      }
-    },
-    {
       "name": "RAK WisBlock Mini Meshtastic Starter Kit (RAK4631, US915)",
       "category": "Boards",
       "amazon_url": "https://www.amazon.com/dp/B0DFMMTQZM?tag=findmymesh-20",
