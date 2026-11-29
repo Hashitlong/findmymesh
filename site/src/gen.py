@@ -304,14 +304,21 @@ def schema(fname, full_title, desc, ld=None):
         graph = [dict(site, description=desc, publisher={'@id': org['@id']}), org]
     elif ld and ld.get('type') == 'BlogPosting':
         post = {'@type': 'BlogPosting', 'headline': ld.get('headline', full_title)[:110], 'description': desc, 'url': url,
-                'mainEntityOfPage': url, 'datePublished': ld['date'], 'author': {'@id': org['@id']}, 'publisher': {'@id': org['@id']},
+                'mainEntityOfPage': url, 'datePublished': ld['date'], 'author': {'@type': 'Person', '@id': f'{SITE_URL}/about#roger', 'name': AUTHOR_NAME, 'url': f'{SITE_URL}/about#roger', 'description': AUTHOR_BLURB}, 'publisher': {'@id': org['@id']},
                 'isPartOf': {'@id': site['@id']}}
-        if ld.get('image'): post['image'] = ld['image']
-        graph = [post, org, site]
+        post['dateModified'] = ld.get('modified') or ld['date']
+        post['image'] = ld.get('image') or f'{SITE_URL}/assets/og.png'
+        crumbs = {'@type': 'BreadcrumbList', 'itemListElement': [
+            {'@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': f'{SITE_URL}/'},
+            {'@type': 'ListItem', 'position': 2, 'name': 'Blog', 'item': f'{SITE_URL}/blog'},
+            {'@type': 'ListItem', 'position': 3, 'name': ld.get('headline', full_title)}]}
+        graph = [post, crumbs, org, site]
     else:
         graph = [{'@type': 'WebPage', 'name': full_title, 'description': desc, 'url': url, 'isPartOf': {'@id': site['@id']}}, site]
     return '\n<script type="application/ld+json">' + json.dumps({'@context': 'https://schema.org', '@graph': graph}, ensure_ascii=False).replace('</', '<\\/') + '</script>'
 
+AUTHOR_NAME = 'Roger Johnson'
+AUTHOR_BLURB = 'MeshCore enthusiast in Mooresville, North Carolina, and the person behind Find My Mesh.'
 PAGES = {}
 def page(fname, title, desc, cur, body, scripts='', ld=None):
     full_title = title if (title == NAME or fname == 'index.html') else f'{title} · {NAME}'
@@ -319,7 +326,7 @@ def page(fname, title, desc, cur, body, scripts='', ld=None):
     robots = '<meta name="robots" content="noindex, nofollow">\n' if NOINDEX else ''
     head = f'''{robots}<title>{e(full_title)}</title>
 <meta name="description" content="{e(desc)}">
-<meta property="og:title" content="{e(full_title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:type" content="website">{canon}
+<meta property="og:title" content="{e(full_title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:type" content="{'article' if ld and ld.get('type') == 'BlogPosting' else 'website'}">{canon}
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="{FONTS}">
@@ -487,6 +494,12 @@ document.getElementById('homefind').addEventListener('submit',function(ev){ev.pr
 
 def lk_int(href, title, about):
     return f'<a class="lk" href="{href}"><strong>{e(title)}</strong><span>{e(about)}</span></a>'
+
+def post_links(slugs, heading='Step-by-step guides'):
+    """Cards linking to published blog posts by slug. Posts not yet published (future date) are left out."""
+    ps = [p for sl in slugs for p in POSTS if p['slug'] == sl]
+    if not ps: return ''
+    return f'<div class="wrap section"><div class="section-head"><h2>{e(heading)}</h2></div><div class="links">{"".join(lk_int(p["page"], p["title"], p.get("summary", "")) for p in ps)}</div></div>'
 
 def build_states():
     for code, name in STATES.items():
@@ -678,6 +691,7 @@ def build_maps():
 <div class="wrap section" id="observer"><div class="section-head"><h2>Put your area on the map</h2></div>
 <div class="cols"><div class="main prose"><p>An <strong>observer</strong> is a MeshCore radio connected to a computer that uploads every packet it hears. Regional maps draw their lines from those uploads, so an area with no observer stays dark even if it has repeaters.</p>
 <ol class="steps"><li><h3>Ask your local group</h3><p>Find out which MQTT server their map uses. <a href="near-me.html">Find your group</a>.</p></li><li><h3>Set up the uploader</h3><p>Connect a radio to an always-on computer and run <a href="https://github.com/cisien/meshcoretomqtt" target="_blank" rel="noopener">meshcoretomqtt</a>, the common observer script.</p></li><li><h3>No map yet? Run one</h3><p>Use <a href="https://github.com/yellowcooln/meshcore-mqtt-live-map" target="_blank" rel="noopener">meshcore-mqtt-live-map</a> or <a href="https://github.com/Kpa-clawbot/CoreScope" target="_blank" rel="noopener">CoreScope</a>. Then <a href="add.html">tell us</a> so we can list it.</p></li></ol></div></div></div>'''
+    body += post_links(['meshcore-analyzers-and-observers'], 'More on observers')
     page('live-maps.html', 'MeshCore map of the USA: live traffic, node and repeater maps', f'MeshCore maps for the U.S.: {len(wm)} regional live traffic, node and coverage maps, the national node map, repeater counts by state, and how to put your area on the map.', 'maps', body)
 
 def build_chats():
@@ -699,6 +713,7 @@ def build_software():
     body = band(pagehead('Software', 'Official apps and tools first, then community projects. Community projects are run by volunteers and are not supported by the MeshCore project.', [('index.html','Home'),('learn.html','Learn'),(None,'Software')]), 23)
     for t, b, items in TOOLS:
         body += f'<div class="wrap section"><div class="section-head"><h2>{e(t)}</h2><p class="sub">{e(b)}</p></div><div class="links">{"".join(lk(*i) for i in items)}</div></div>'
+    body += post_links(['how-to-flash-meshcore-firmware', 'meshcore-analyzers-and-observers'], 'How to use them')
     body += f'<div class="wrap"><p class="small sub" style="margin-top:20px">Each project checked on {CHECKED_H}: the page exists and the project is not archived.</p></div>'
     page('software.html', 'MeshCore software and tools', 'Official MeshCore apps, the web flasher, community firmware, live map software, analyzers, Home Assistant integration and developer libraries.', 'learn', body)
 
@@ -710,6 +725,7 @@ def build_learn():
 {lk_int("repeaters.html","Build a repeater","Flashing, setup commands, placement and solar.")}
 {lk_int("glossary.html","Glossary","Companion, repeater, room server, SF, BW, CR and more, in plain English.")}
 {lk_int("software.html","Software","Apps, firmware, maps, analyzers and libraries.")}
+{"".join(lk_int(p["page"], p["title"], p.get("summary", "")) for sl in ['how-to-flash-meshcore-firmware', 'meshcore-repeater-setup-cli-commands', 'meshcore-analyzers-and-observers'] for p in POSTS if p["slug"] == sl)}
 {lk_int("videos.html","Videos","Walkthroughs and builds worth watching.")}
 </div></div>
 <div class="wrap section">{NAME_NOTE}</div>
@@ -736,7 +752,8 @@ def build_start():
     body = band(pagehead('What is MeshCore?', 'Text messaging over radio, with no cell towers or internet. Here is what it is, what you need, and how to send your first message.', [('index.html','Home'),(None,'Get started')]), 31) + f'''
 <div class="wrap section"><div class="cols"><div class="main">{what}</div>
 <aside><section class="panel"><h3>Already decided?</h3><a class="chip" href="gear.html">Pick a device</a><a class="chip" href="near-me.html">Find your local group</a><a class="chip" href="meshcore-vs-meshtastic.html">Compare with Meshtastic</a></section></aside></div></div>
-<div class="wrap section" id="setup"><div class="section-head"><h2>Set up your first radio</h2><p class="sub">Checked against the official docs on {fmt_date((GUIDES or {}).get("checked", CHECKED))}.</p></div>{setup}</div>'''
+<div class="wrap section" id="setup"><div class="section-head"><h2>Set up your first radio</h2><p class="sub">Checked against the official docs on {fmt_date((GUIDES or {}).get("checked", CHECKED))}.</p></div>{setup}</div>
+{post_links(['how-to-flash-meshcore-firmware'], 'More detail')}'''
     page('start.html', 'What is MeshCore? How to get started', 'What MeshCore is, what you need, and a step-by-step guide to flashing a radio, pairing your phone and sending your first message in the U.S.', 'start', body)
 
 def build_vs():
@@ -775,6 +792,7 @@ def build_repeaters():
     body = band(pagehead('Build a MeshCore repeater', 'Repeaters carry messages between radios that can\'t reach each other. A good one, up high, can connect a whole county.', [('index.html','Home'),('learn.html','Learn'),(None,'Repeaters')]), 41) + f'''
 <div class="wrap section"><figure style="margin:0" class="flow">{terrain_svg()}<figcaption class="small sub">Height beats power. A repeater with a clear view of both radios relays what the hill blocks.</figcaption></figure></div>
 <div class="wrap section flow">{inner}</div>
+{post_links(['meshcore-repeater-setup-cli-commands', 'how-to-flash-meshcore-firmware', 'meshcore-analyzers-and-observers'])}
 <div class="wrap section"><div class="callout"><strong>Before you mount anything</strong><p>Ask your <a href="near-me.html">local group</a> where repeaters are needed and which settings they use. A repeater on the wrong settings can't talk to anyone.</p></div></div>'''
     page('repeaters.html', 'How to build a MeshCore repeater', 'How to set up a MeshCore repeater: flashing, configuration commands, radio settings, placement and solar builds.', 'learn', body)
 
@@ -866,7 +884,7 @@ def build_about():
 <div class="section-head" id="disclosures"><h2>Disclosures and privacy</h2></div><p class="prose"><strong>Affiliate links.</strong> Find My Mesh is a participant in the Amazon Services LLC Associates Program, an affiliate advertising program designed to provide a means for sites to earn advertising fees by advertising and linking to Amazon.com. As an Amazon Associate I earn from qualifying purchases. Affiliate links appear only on the gear and review pages, are marked "Paid link", and never influence which groups are listed or how they are ranked. Product photos, titles and prices on those pages come from Amazon's Creators API; prices are shown with the time they were fetched and may have changed by the time you buy.</p><p class="prose"><strong>Privacy.</strong> This site has no accounts and no advertising network. It uses Google Analytics to count visits and to see which pages and affiliate links get used; Google's own privacy policy covers that data. The listing form sends what you type to the site owner and nothing else. Amazon may set cookies when you click an affiliate link, under Amazon's own privacy policy. Node counts on the state pages come from a daily snapshot of the public MeshCore community map (map.meshcore.io) and include no personal information.</p>
 </div><aside><section class="panel"><h3>Last full check</h3><p class="mono" style="font-size:24px">{CHECKED_H}</p><p class="small sub">Discord invites expire and small groups go quiet, so links are rechecked regularly.</p></section>
 <section class="panel"><h3>Independent</h3><p class="small">This directory is not run by or affiliated with the MeshCore project. For official information go to <a href="https://meshcore.io/" target="_blank" rel="noopener">meshcore.io</a>.</p></section>
-<section class="panel"><h3>Who runs this</h3><p class="small">Find My Mesh is run by <strong>Roger Johnson</strong> in Mooresville, North Carolina. Roger spent about 17 years in NASCAR as a car chief and crew chief, holds a private pilot certificate, and now owns <a href="https://mooresvillemarketing.com/">Mooresville Marketing</a>, a web and digital marketing agency in Mooresville. He got into MeshCore the way most people do: one radio, then a repeater on the roof, then wondering why the good information was scattered across so many regional sites. This directory is the fix.</p><p class="small">He's putting up repeaters around the Lake Norman area and testing a lot of gear along the way; the <a href="gear.html">gear pages</a> and {'<a href="blog.html">reviews</a>' if HAS_BLOG else 'reviews'} come from that.</p><p class="small">Corrections, additions and takedown requests: use the <a href="add.html">listing form</a>.</p></section></aside></div></div>
+<section class="panel" id="roger"><h3>Who runs this</h3><p class="small">Find My Mesh is run by <strong>Roger Johnson</strong> in Mooresville, North Carolina. Roger spent about 17 years in NASCAR as a car chief and crew chief, holds a private pilot certificate, and now owns <a href="https://mooresvillemarketing.com/">Mooresville Marketing</a>, a web and digital marketing agency in Mooresville. He got into MeshCore the way most people do: one radio, then a repeater on the roof, then wondering why the good information was scattered across so many regional sites. This directory is the fix.</p><p class="small">He's putting up repeaters around the Lake Norman area and testing a lot of gear along the way; the <a href="gear.html">gear pages</a> and {'<a href="blog.html">reviews</a>' if HAS_BLOG else 'reviews'} come from that.</p><p class="small">Corrections, additions and takedown requests: use the <a href="add.html">listing form</a>.</p></section></aside></div></div>
 <div class="wrap section">{NAME_NOTE}</div>'''
     page('about.html', 'How we verify MeshCore listings', 'How Find My Mesh verifies every MeshCore group listing: links opened, Discord invites checked, Facebook groups confirmed, settings from the source.', 'about', body)
 
@@ -945,17 +963,18 @@ def build_blog():
         prods = p.get('products') or []
         hero = f'<figure style="margin:0"><img src="images/{e(p["hero"])}" alt="{e(p["title"])}" style="width:100%;border-radius:var(--r)"></figure>' if p.get('hero') and os.path.exists(f'{CONTENT}/images/{p["hero"]}') else ''
         related = [q for q in POSTS if q is not p][:3]
-        body = band(pagehead(e(p['title']), e(p.get('summary', '')), [('index.html', 'Home'), ('blog.html', 'Blog'), (None, p['title'])], f'<p class="small sub">{e(p.get("category",""))} · {fmt_date(p["date"])}</p>'), sum(map(ord, p['slug'])) % 60) + f'''
+        body = band(pagehead(e(p['title']), e(p.get('summary', '')), [('index.html', 'Home'), ('blog.html', 'Blog'), (None, p['title'])], f'<p class="small sub">By <a href="about.html#roger">{AUTHOR_NAME}</a> · {e(p.get("category",""))} · {fmt_date(p["date"])}</p>'), sum(map(ord, p['slug'])) % 60) + f'''
 <div class="wrap section"><div class="cols"><div class="main">
  {AMZ_DISCLOSURE if prods else ''}
  {hero}
  <div class="prose post">{body_html}</div>
  {f'<div class="section-head"><h2>The gear in this post</h2></div><div class="rows">{"".join(product_box(pr) for pr in prods)}</div>{AMZ_DISCLOSURE}' if prods else ''}
 </div><aside>
- <section class="panel"><h3>About these reviews</h3><p class="small">Everything reviewed here was bought and run by the author, usually for months, on a real mesh. Opinions are the author's own. <a href="about.html">How this site works</a>.</p></section>
+ <section class="panel"><h3>About the author</h3><p class="small"><strong>{AUTHOR_NAME}</strong> is a MeshCore enthusiast in Mooresville, North Carolina. He runs Find My Mesh and is putting up repeaters around the Lake Norman area. <a href="about.html#roger">More about Roger</a>.</p></section>
+ {'<section class="panel"><h3>About these reviews</h3><p class="small">Everything reviewed here was bought and run by the author, usually for months, on a real mesh. Opinions are the author&#39;s own. <a href="about.html">How this site works</a>.</p></section>' if prods else ''}
  {f'<section class="panel"><h3>More posts</h3>{"".join(f"<a class=chip href={q[chr(112)+chr(97)+chr(103)+chr(101)]}>{e(q[chr(116)+chr(105)+chr(116)+chr(108)+chr(101)])}</a>" for q in related)}</section>' if related else ''}
 </aside></div></div>'''
-        page(p['page'], p['title'], p.get('summary', p['title'])[:155], 'blog', body, '<script src="assets/amz-images.js" defer></script>' if prods else '',
+        page(p['page'], p.get('seo_title') or p['title'], (lambda d: d if len(d) <= 158 else d[:156].rsplit(' ', 1)[0] + '…')(p.get('description') or p.get('summary', p['title'])), 'blog', body, '<script src="assets/amz-images.js" defer></script>' if prods else '',
              ld={'type': 'BlogPosting', 'headline': p['title'], 'date': str(p['date'])[:10], 'image': f'{SITE_URL}/images/{p["hero"]}' if hero else ''})
     # index
     def card(p):
