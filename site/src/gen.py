@@ -1043,6 +1043,9 @@ def build_blog():
         if p.get('category') and p['category'] not in cats: cats.append(p['category'])
     for p in POSTS:
         body_html = _md.markdown(p['body'], extensions=['tables', 'fenced_code', 'smarty'])
+        # a link to a post that is scheduled but not live yet would 404, so show its text without the link until then
+        live = {q['page'][:-5] for q in POSTS}
+        body_html = re.sub(r'<a href="/(blog-[a-z0-9-]+)(?:#[^"]*)?">(.*?)</a>', lambda m: m.group(0) if m.group(1) in live else m.group(2), body_html)
         body_html = re.sub(r'<img alt="([^"]*)" src="(?!https?://)([^"]+)"', lambda m: f'<img alt="{m.group(1)}" src="images/{m.group(2)}" loading="lazy"', body_html)
         ALT = re.compile(r'alt="([^"]*)"')
         body_html = re.sub(r'<p>(<img[^>]+>)</p>', lambda m: f'<figure style="margin:0">{m.group(1)}<figcaption class="small sub">{(ALT.search(m.group(1)) or [None, ""])[1] if False else (ALT.search(m.group(1)).group(1) if ALT.search(m.group(1)) else "")}</figcaption></figure>', body_html)
