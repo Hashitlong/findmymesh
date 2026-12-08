@@ -750,7 +750,7 @@ def build_software():
     body = band(pagehead('Software', 'Official apps and tools first, then community projects. Community projects are run by volunteers and are not supported by the MeshCore project.', [('index.html','Home'),('learn.html','Learn'),(None,'Software')]), 23)
     for t, b, items in TOOLS:
         body += f'<div class="wrap section"><div class="section-head"><h2>{e(t)}</h2><p class="sub">{e(b)}</p></div><div class="links">{"".join(lk(*i) for i in items)}</div></div>'
-    body += post_links(['meshcore-apps-compared', 'how-to-flash-meshcore-firmware', 'meshcore-analyzers-and-observers'], 'How to use them')
+    body += post_links(['meshcore-apps-compared', 'how-to-flash-meshcore-firmware', 'meshcore-analyzers-and-observers', 'meshcore-home-assistant', 'meshcore-sensor-nodes'], 'How to use them')
     body += f'<div class="wrap"><p class="small sub" style="margin-top:20px">Each project checked on {CHECKED_H}: the page exists and the project is not archived.</p></div>'
     page('software.html', 'MeshCore software and tools', 'Official MeshCore apps, the web flasher, community firmware, live map software, analyzers, Home Assistant integration and developer libraries.', 'learn', body)
 
@@ -792,7 +792,7 @@ def build_start():
 <aside><section class="panel"><h3>Already decided?</h3><a class="chip" href="gear.html">Pick a device</a><a class="chip" href="near-me.html">Find your local group</a><a class="chip" href="meshcore-vs-meshtastic.html">Compare with Meshtastic</a></section></aside></div></div>
 <div class="wrap section" id="setup"><div class="section-head"><h2>Set up your first radio</h2><p class="sub">Checked against the official docs on {fmt_date((GUIDES or {}).get("checked", CHECKED))}.</p></div>{setup}</div>
 {watch(['XXWl8v6Jvk4', 'TDBkIk2LsPk', 'hdri8JJZtAw'], 'Watch someone do it')}
-{post_links(['how-to-flash-meshcore-firmware', 'meshcore-apps-compared', 'meshcore-channels-explained', 'meshcore-range-how-far'], 'More detail')}'''
+{post_links(['how-to-flash-meshcore-firmware', 'meshcore-radio-settings-usa', 'meshcore-apps-compared', 'meshcore-channels-explained', 'meshcore-range-how-far'], 'More detail')}'''
     page('start.html', 'What is MeshCore? How to get started', 'What MeshCore is, what you need, and a step-by-step guide to flashing a radio, pairing your phone and sending your first message in the U.S.', 'start', body)
 
 def build_vs():
@@ -834,7 +834,7 @@ def build_repeaters():
 <div class="wrap section"><figure style="margin:0" class="flow">{terrain_svg()}<figcaption class="small sub">Height beats power. A repeater with a clear view of both radios relays what the hill blocks.</figcaption></figure></div>
 <div class="wrap section flow">{inner}</div>
 {watch(['axMCA7GTvt0', 'P1np2ykf6ww', 'Xqy5cRqZKdU'], 'Watch a repeater being set up')}
-{post_links(['meshcore-repeater-setup-cli-commands', 'how-to-flash-meshcore-firmware', 'meshcore-range-how-far', 'meshcore-analyzers-and-observers'])}
+{post_links(['meshcore-repeater-setup-cli-commands', 'how-to-flash-meshcore-firmware', 'meshcore-radio-settings-usa', 'meshcore-regions-and-path-hash', 'meshcore-range-how-far', 'meshcore-analyzers-and-observers'])}
 <div class="wrap section"><div class="callout"><strong>Before you mount anything</strong><p>Ask your <a href="near-me.html">local group</a> where repeaters are needed and which settings they use. A repeater on the wrong settings can't talk to anyone.</p></div></div>'''
     page('repeaters.html', 'How to build a MeshCore repeater', 'How to set up a MeshCore repeater: flashing, configuration commands, radio settings, placement and solar builds.', 'learn', body)
 
@@ -842,7 +842,7 @@ def build_glossary():
     gl = (GUIDES or {}).get('glossary')
     inner = ('<dl class="gloss">' + ''.join(f'<div id="{slug(t["term"])}"><dt>{e(t["term"])}</dt><dd>{e(t["definition"])}</dd></div>' for t in sorted(gl['terms'], key=lambda t: t['term'].lower())) + '</dl>' + sources(gl.get('sources'))) if gl else PENDING
     body = band(pagehead('MeshCore glossary', 'The words you will run into, in plain English.', [('index.html','Home'),('learn.html','Learn'),(None,'Glossary')]), 43) + f'<div class="wrap section">{inner}</div>'
-    body += post_links(['meshcore-channels-explained', 'meshcore-apps-compared'], 'Explained in more detail')
+    body += post_links(['meshcore-channels-explained', 'meshcore-apps-compared', 'meshcore-radio-settings-usa', 'meshcore-regions-and-path-hash'], 'Explained in more detail')
     page('glossary.html', 'MeshCore glossary', 'Plain-English definitions of MeshCore terms: companion, repeater, room server, observer, advert, SF, BW, CR, path hash and more.', 'learn', body)
 
 def build_gear():
