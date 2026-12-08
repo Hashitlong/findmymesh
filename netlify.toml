@@ -37,3 +37,15 @@
   to = "/group-north-mississippi-mesh"
   status = 301
   force = true
+
+[[redirects]]
+  from = "/group-meshcore-prescott"
+  to = "/group-southwest-mesh"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/group-meshcore-prescott.html"
+  to = "/group-southwest-mesh"
+  status = 301
+  force = true
