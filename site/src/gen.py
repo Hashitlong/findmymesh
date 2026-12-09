@@ -842,7 +842,7 @@ def build_glossary():
     gl = (GUIDES or {}).get('glossary')
     inner = ('<dl class="gloss">' + ''.join(f'<div id="{slug(t["term"])}"><dt>{e(t["term"])}</dt><dd>{e(t["definition"])}</dd></div>' for t in sorted(gl['terms'], key=lambda t: t['term'].lower())) + '</dl>' + sources(gl.get('sources'))) if gl else PENDING
     body = band(pagehead('MeshCore glossary', 'The words you will run into, in plain English.', [('index.html','Home'),('learn.html','Learn'),(None,'Glossary')]), 43) + f'<div class="wrap section">{inner}</div>'
-    body += post_links(['meshcore-channels-explained', 'meshcore-apps-compared', 'meshcore-radio-settings-usa', 'meshcore-regions-and-path-hash'], 'Explained in more detail')
+    body += post_links(['meshcore-channels-explained', 'meshcore-apps-compared', 'meshcore-radio-settings-usa', 'meshcore-regions-and-path-hash', 'meshcore-sensor-nodes'], 'Explained in more detail')
     page('glossary.html', 'MeshCore glossary', 'Plain-English definitions of MeshCore terms: companion, repeater, room server, observer, advert, SF, BW, CR, path hash and more.', 'learn', body)
 
 def build_gear():

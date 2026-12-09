@@ -101,6 +101,7 @@ In our directory, nine U.S. groups mention a path hash size in their published s
 - **New user:** neither, until your group says so. Get your radio settings right first.
 - **Group asks for a region:** add it and set it on the channels they name.
 - **Group moved to 2-byte paths:** change the app setting. If you run a repeater, update it to 1.14 or newer and set `path.hash.mode` to match.
+- **Building a sensor:** telemetry push from a [sensor node](/blog-meshcore-sensor-nodes) relies on a region scope when there is no direct path, so set regions up first.
 - **Repeater owner:** update the firmware first. Both features need it, and both work better the more repeaters around you have it. The [repeater cheat sheet](/blog-meshcore-repeater-setup-cli-commands) covers updating and the CLI.
 
 ## Sources

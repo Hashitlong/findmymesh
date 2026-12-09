@@ -1,6 +1,6 @@
 ---
 title: MeshCore sensor nodes: what they do and what it takes to build one
-seo_title: MeshCore sensor nodes: what they do, how to build one
+seo_title: MeshCore sensor nodes: what they do, how to build
 description: MeshCore sensor nodes send alerts, answer telemetry requests and take commands. What they can do, what building one takes, and a motion sensor example.
 date: 2027-01-15
 summary: Besides companions, repeaters and room servers, MeshCore has a fourth node type: the sensor. It can text you an alert, report readings and take commands. You can't download one ready-made, though. Here is why, and what building one involves.

@@ -1,6 +1,6 @@
 ---
 title: MeshCore and Home Assistant: watch your repeaters and get mesh messages at home
-seo_title: MeshCore Home Assistant integration: setup and tips
+seo_title: MeshCore Home Assistant integration: setup, limits
 description: Connect a MeshCore companion radio to Home Assistant: repeater battery and health, mesh messages and automations. What you need, setup and limits.
 date: 2027-01-12
 summary: A spare companion radio plugged into Home Assistant can watch your repeaters' batteries, log mesh messages and trigger automations. Here is what it takes, how to set it up, and how to keep it from crowding the mesh.
@@ -83,7 +83,7 @@ The docs report a test on a busy mesh in September 2026: one installation using 
 
 - **Map uploads** need companion firmware built with private key export turned on (`ENABLE_PRIVATE_KEY_EXPORT=1`), which may not be in the standard download.
 - **Secrets stay out of logs** unless you turn on "Expose Node Secrets in Events". The docs warn against that on any system other people can read.
-- **Sensor nodes** are a separate MeshCore node type for things like a water tank level. The integration can track them like repeaters.
+- **Sensor nodes** are a separate MeshCore node type for things like a water tank level. The integration can track them like repeaters. See [sensor nodes: what they do and what it takes to build one](/blog-meshcore-sensor-nodes).
 - **Dashboards:** the docs point to a community Lovelace card, meshcore-card, for node data.
 
 ## Sources

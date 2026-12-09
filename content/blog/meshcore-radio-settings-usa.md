@@ -1,6 +1,6 @@
 ---
 title: MeshCore radio settings in the USA: frequency, bandwidth, SF and CR, and what 28 local groups actually use
-seo_title: MeshCore radio settings for the USA: what groups use
+seo_title: MeshCore radio settings USA: what 28 groups use
 description: The U.S. MeshCore preset is 910.525 MHz, 62.5 kHz, SF7, CR5. What each setting means, and what the 28 U.S. groups that publish their settings use.
 date: 2027-01-05
 summary: Your radio can't hear the mesh unless its settings match. Here is the U.S. preset, what each number does, and the settings 28 local groups publish, including the few that differ.
