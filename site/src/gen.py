@@ -12,8 +12,8 @@ DIST = f'{ROOT}/dist'
 CONTENT = f'{REPO}/content'
 NOINDEX = '--noindex' in sys.argv
 GA_ID = 'G-SBQ5XBG4YW'
-GA_TAG = f'''<script async src="https://www.googletagmanager.com/gtag/js?id={GA_ID}"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag('js',new Date());gtag('config','{GA_ID}');
+GA_TAG = f'''<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag('js',new Date());gtag('config','{GA_ID}');
+(function(){{var done=0,ev=['pointerdown','keydown','scroll','touchstart'];function go(){{if(done)return;done=1;var s=document.createElement('script');s.async=1;s.src='https://www.googletagmanager.com/gtag/js?id={GA_ID}';document.head.appendChild(s);ev.forEach(function(e){{removeEventListener(e,go)}})}}ev.forEach(function(e){{addEventListener(e,go,{{passive:true}})}});setTimeout(go,3500);addEventListener('pagehide',go)}})();
 document.addEventListener('click',function(ev){{var a=ev.target.closest&&ev.target.closest('a[rel~="sponsored"]');if(!a)return;var m=(a.href||'').match(/\\/dp\\/([A-Z0-9]{{10}})/);gtag('event','affiliate_click',{{link_url:a.href,asin:m?m[1]:'',page_path:location.pathname}});}});
 document.addEventListener('click',function(ev){{var a=ev.target.closest&&ev.target.closest('a[data-gp]');if(a)gtag('event','gear_link_click',{{spot:a.getAttribute('data-gp'),link_url:a.getAttribute('href'),page_path:location.pathname}});}});</script>'''
 import datetime as _dt, zoneinfo as _zi
@@ -350,21 +350,41 @@ PAGES = {}
 def page(fname, title, desc, cur, body, scripts='', ld=None):
     if len(desc) > 158: desc = desc[:156].rsplit(' ', 1)[0].rstrip(' ,;:(') + '…'  # keep search descriptions whole-word and under Google's cut-off
     full_title = title if (title == NAME or fname == 'index.html') else f'{title} · {NAME}'
-    canon = f'<link rel="canonical" href="{SITE_URL}/{"" if fname=="index.html" else fname.replace(".html","")}">' if SITE_URL else ''
+    if len(full_title) > 65 and len(title) <= 65: full_title = title
+    canon = f'<link rel="canonical" href="{SITE_URL}/{"" if fname=="index.html" else fname.replace(".html","")}"><meta property="og:url" content="{SITE_URL}/{"" if fname=="index.html" else fname.replace(".html","")}">' if SITE_URL else ''
     robots = '<meta name="robots" content="noindex, nofollow">\n' if NOINDEX else ''
     head = f'''{robots}<title>{e(full_title)}</title>
 <meta name="description" content="{e(desc)}">
 <meta property="og:title" content="{e(full_title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:type" content="{'article' if ld and ld.get('type') == 'BlogPosting' else 'website'}">{canon}
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="{FONTS}">
+<link rel="preload" href="assets/fonts/archivo-700-900.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
 <link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon.ico" sizes="32x32"><link rel="apple-touch-icon" href="assets/icon-180.png"><link rel="manifest" href="site.webmanifest"><meta name="theme-color" content="#b4541a">
 <meta property="og:image" content="{SITE_URL + "/" if SITE_URL else ""}assets/og.png">
 {GA_TAG if SITE_URL and not NOINDEX else ''}{schema(fname, full_title, desc, ld)}'''
     if 'data-yt="' in body and 'youtube-nocookie' not in scripts: scripts += VPLAY
-    content = f'{header(cur)}\n<main id="main">{body}</main>\n{footer()}\n{scripts}'
+    content = finish(f'{header(cur)}\n<main id="main">{body}</main>\n{footer()}\n{scripts}')
     PAGES[fname] = (head, content)
+
+def clean_href(m):
+    name = m.group(2); return f'{m.group(1)}="/{"" if name == "index" else name}{m.group(3) or ""}"'
+def finish(doc):
+    """Site-wide rules: internal links use the clean URL (the canonical one), and heading levels never skip."""
+    doc = re.sub(r'\b(href|action)="([a-z0-9-]+)\.html(#[^"]*)?"', clean_href, doc)
+    doc = re.sub(r'\bhref=([a-z0-9-]+)\.html(?=[ >])', lambda m: 'href="/' + ("" if m.group(1) == "index" else m.group(1)) + '"', doc)
+    out, last, stack, prev = [], 0, [], 0
+    for m in re.finditer(r'<(/?)h([1-6])\b([^>]*)>', doc):
+        close, lvl, attrs = m.group(1), int(m.group(2)), m.group(3)
+        if not close:
+            new = lvl if (prev == 0 or lvl <= prev + 1) else prev + 1
+            stack.append(new); prev = new
+            if new != lvl:
+                attrs = attrs.replace('class="', f'class="h{lvl} ', 1) if 'class="' in attrs else f' class="h{lvl}"' + attrs
+            rep = f'<h{new}{attrs}>'
+        else:
+            rep = f'</h{stack.pop() if stack else lvl}>'
+        out.append(doc[last:m.start()]); out.append(rep); last = m.end()
+    out.append(doc[last:]); return ''.join(out)
 
 def band(inner, seed=3):
     return f'<section class="band">{contours(seed)}<div class="wrap">{inner}</div></section>'
@@ -516,7 +536,7 @@ def build_home():
  {lk_int("videos.html","Videos","Setup walkthroughs, repeater builds and comparisons.")}
 </div></section>'''
     script = '''<script>
-document.getElementById('homefind').addEventListener('submit',function(ev){ev.preventDefault();var z=document.getElementById('zip').value.trim();location.href='near-me.html'+(/^\\d{5}$/.test(z)?'#z-'+z:'');});
+document.getElementById('homefind').addEventListener('submit',function(ev){ev.preventDefault();var z=document.getElementById('zip').value.trim();location.href='/near-me'+(/^\\d{5}$/.test(z)?'#z-'+z:'');});
 </script>'''
     page('index.html', HOME_TITLE, f'Find MeshCore mesh radio groups near you: {len(GROUPS)} verified U.S. groups with websites, Discords, Facebook groups, live maps and radio settings.', 'home',
          band(hero, 11) + path + states + official + more, script)
@@ -599,6 +619,8 @@ def build_states():
  {gear_callout(name) if (local or regional) else ''}
  {where}
  {compare}
+ <div class="section-head"><h2>Where to go next</h2></div>
+ <p class="prose">Search by ZIP code on the <a href="index.html">home page</a>, or browse <a href="directory.html">all {len(GROUPS)} groups</a> and <a href="live-maps.html">every live map</a>. New to this? <a href="start.html">Start here</a>, see how <a href="meshcore-vs-meshtastic.html">MeshCore compares with Meshtastic</a>, and look through the <a href="learn.html">guides</a>{' and <a href="gear-i-use.html">the gear I use</a>' if HAS_TESTED else ''}.</p>
 </div><aside>
  <section class="panel"><h3>Radio settings used here</h3>{"".join(f"<div>{readout(s)}</div>" for s in settings) + "<p class='small sub'>From the groups' own pages. Ask your local group before changing settings; some areas differ.</p>" if settings else "<p class='small sub'>No group here publishes settings we could confirm. Most U.S. groups we checked use the USA/Canada preset. Ask your local group before you set a radio.</p>"}</section>
  {f'<section class="panel"><h3>On the community map</h3><dl class="facts"><dt>Repeaters</dt><dd>{num(ns["repeaters"])}</dd><dt>Room servers</dt><dd>{num(ns["rooms"])}</dd><dt>Companions</dt><dd>{num(ns["companions"])}</dd><dt>Heard in 30 days</dt><dd>{num(ns["active30"])} of {num(ns["total"])}</dd><dt>Most common frequency</dt><dd class="mono">{e(str(ns["freq"][0][0]))} MHz ({num(ns["freq"][0][1])} nodes)</dd>{freq_dd}{rank_dd}</dl><p class="small sub">From map.meshcore.io on {NODE_DATE}. Owners choose whether to publish a node, so real numbers are higher.</p></section>' if ns and ns["freq"] else ''}
@@ -610,7 +632,7 @@ def build_states():
         desc = f'{len(lst)} MeshCore mesh radio group{"s" if len(lst)!=1 else ""} in {name}' + (f': {", ".join(g["group_name"] for g in local[:4])}' if local else '') + '. Websites, Discords, Facebook groups, live maps and radio settings.'
         page(state_page(code), f'MeshCore groups in {name}', desc, 'find', body)
     # state list page
-    rows = ''.join(f'<tr><td><a href="{state_page(c)}">{e(n)}</a></td><td class="num">{count(c)}</td><td class="sub small">{e(", ".join(g["group_name"] for g in sort_groups(by_state.get(c, []))[:4]))}{"…" if count(c)>4 else ""}</td></tr>' for c, n in sorted(STATES.items(), key=lambda t: t[1]))
+    rows = ''.join(f'<tr><td><a href="{state_page(c)}">{e(n)}</a></td><td class="num">{count(c)}</td><td class="sub small">{", ".join('<a href="' + g["page"] + '">' + e(g["group_name"]) + "</a>" for g in sort_groups(by_state.get(c, []))[:4])}{"…" if count(c)>4 else ""}</td></tr>' for c, n in sorted(STATES.items(), key=lambda t: t[1]))
     page('states.html', 'MeshCore by state', 'Every U.S. state and DC with the number of verified MeshCore groups in each.', 'find',
          band(pagehead('MeshCore by state', 'Every state and DC, with the groups we verified in each.', [('index.html','Home'),(None,'States')]), 21) +
          f'<div class="wrap section">{tiles()}<div class="tbox"><table><thead><tr><th>State</th><th class="num">Groups</th><th>Groups</th></tr></thead><tbody>{rows}</tbody></table></div></div>')
@@ -635,12 +657,16 @@ def build_groups():
         crumbs = [('index.html', 'Home'), (state_page(main_state), STATES.get(main_state, main_state)), (None, g['group_name'])]
         head = pagehead(e(g['group_name']), e(g['area_covered']) + f' · {st_links}', crumbs, f'<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">{sig(g["confidence"])}{"<span class=tag>Also Meshtastic</span>" if g["runs_meshtastic_too"]=="yes" else ""}<span class="small sub">Checked {fmt_date(g["last_checked"])}</span></div>')
         mp = state_map(main_state) if main_state in USMAP['states'] else ''
+        _others = [o for o in sort_groups(by_state.get(main_state, [])) if o is not g][:12]
+        also_html = ('<div class="section-head"><h2>Also in ' + e(STATES.get(main_state, main_state)) + '</h2></div><div style="display:flex;flex-wrap:wrap;gap:8px">' + ''.join('<a class="chip" href="' + o['page'] + '">' + e(o['group_name']) + '</a>' for o in _others) + '</div>') if _others else ''
         body = band(head, len(g['slug'])) + f'''<div class="wrap section"><div class="cols"><div class="main">
  <div class="section-head"><h2>Where to find them</h2></div>
  <div class="links">{"".join(link_rows) or "<p>No working links on the check date.</p>"}</div>
  {f'<div class="callout"><strong>Note</strong><p>{e(g["notes"])}</p></div>' if g['notes'] else ''}
  {f'<div class="section-head"><h2>Radio settings</h2></div><div>{readout(g["radio_settings_confirmed"])}</div><p class="small sub">As published on the group\'s own pages.</p>' if g['radio_settings_confirmed'] else ''}
  {f'<div class="section-head"><h2>Nearby groups</h2></div><div class="rows">{near_html}</div>' if near_html else ''}
+ {also_html}
+ <p class="small sub">Looking for a chat instead? See every regional <a href="chats.html">Discord and Facebook group</a>.</p>
 </div><aside>
  {f'<figure style="margin:0" class="panel"><h3>Location</h3>{mp}<figcaption class="small sub">{"Pin marks " + e(g["pin"]["city"]) + ", the main city the group lists. Not an exact location." if g.get("pin") else "Statewide or regional group, so no single pin."}</figcaption></figure>' if mp else ''}
  <section class="panel"><h3>How we verified this</h3><dl class="facts"><dt>Status</dt><dd>{SIG_LABEL[g["confidence"]]}</dd><dt>Evidence</dt><dd>{e(g["meshcore_confirmed_by"])}</dd><dt>Checked</dt><dd>{fmt_date(g["last_checked"])}</dd></dl></section>
@@ -677,11 +703,11 @@ run();})();
     page('directory.html', 'All MeshCore groups', f'Searchable list of all {len(GROUPS)} verified U.S. MeshCore groups with links to their websites, Discords, Facebook groups and live maps.', 'find', body, script)
 
 def build_near():
-    data = [{'n': g['group_name'], 'p': g['page'], 'a': g['area_covered'], 'c': g['confidence'], 'la': g['pin']['lat'], 'lo': g['pin']['lon'], 'st': g['state']} for g in PINNED]
+    data = [{'n': g['group_name'], 'p': '/' + g['page'][:-5], 'a': g['area_covered'], 'c': g['confidence'], 'la': g['pin']['lat'], 'lo': g['pin']['lon'], 'st': g['state']} for g in PINNED]
     statewide = {}
     for g in GROUPS:
         if not g.get('pin'):
-            for s in g['state']: statewide.setdefault(s, []).append({'n': g['group_name'], 'p': g['page']})
+            for s in g['state']: statewide.setdefault(s, []).append({'n': g['group_name'], 'p': '/' + g['page'][:-5]})
     body = band(f'''<div class="hero" style="grid-template-columns:minmax(0,5fr) minmax(0,7fr)">
 <div class="flow">{pagehead("Find a group near you", "Enter a ZIP code to see the closest MeshCore groups, sorted by distance.", [("index.html","Home"),(None,"Find a group")])}
 <form class="find" id="nf"><label for="nz">ZIP code</label><div class="row"><input id="nz" inputmode="numeric" maxlength="5" pattern="[0-9]{{5}}" placeholder="28117" autocomplete="postal-code"><button class="btn" type="submit">Search</button></div><p class="small sub" id="nmsg" aria-live="polite"></p></form>
@@ -1081,7 +1107,7 @@ def build_blog():
         body_html = re.sub(r'<p>(<img[^>]+>)</p>', lambda m: f'<figure style="margin:0">{m.group(1)}<figcaption class="small sub">{(ALT.search(m.group(1)) or [None, ""])[1] if False else (ALT.search(m.group(1)).group(1) if ALT.search(m.group(1)) else "")}</figcaption></figure>', body_html)
         prods = p.get('products') or []
         hero = f'<figure style="margin:0"><img src="images/{e(p["hero"])}" alt="{e(p["title"])}" style="width:100%;border-radius:var(--r)"></figure>' if p.get('hero') and os.path.exists(f'{CONTENT}/images/{p["hero"]}') else ''
-        related = [q for q in POSTS if q is not p][:3]
+        _i = POSTS.index(p); related = [POSTS[(_i + k) % len(POSTS)] for k in (1, 2, 3)] if len(POSTS) > 3 else [q for q in POSTS if q is not p]
         body = band(pagehead(e(p['title']), e(p.get('summary', '')), [('index.html', 'Home'), ('blog.html', 'Blog'), (None, p['title'])], f'<p class="small sub">By <a href="about.html#roger">{AUTHOR_NAME}</a> · {e(p.get("category",""))} · {fmt_date(p["date"])}</p>'), sum(map(ord, p['slug'])) % 60) + f'''
 <div class="wrap section"><div class="cols"><div class="main">
  {AMZ_DISCLOSURE if prods else ''}
@@ -1092,8 +1118,7 @@ def build_blog():
 </div><aside>
  <section class="panel"><h3>About the author</h3><p class="small"><strong>{AUTHOR_NAME}</strong> is a MeshCore enthusiast in Mooresville, North Carolina. He runs Find My Mesh and is putting up repeaters around the Lake Norman area. <a href="about.html#roger">More about Roger</a>.</p></section>
  {'<section class="panel"><h3>About these reviews</h3><p class="small">Everything reviewed here was bought and run by the author, usually for months, on a real mesh. Opinions are the author&#39;s own. <a href="about.html">How this site works</a>.</p></section>' if prods else ''}
- {f'<section class="panel"><h3>More posts</h3>{"".join(f"<a class=chip href={q[chr(112)+chr(97)+chr(103)+chr(101)]}>{e(q[chr(116)+chr(105)+chr(116)+chr(108)+chr(101)])}</a>" for q in related)}</section>' if related else ''}
-</aside></div></div>'''
+</aside></div></div>''' + (f'<div class="wrap section"><div class="section-head"><h2>Keep reading</h2><p class="sub"><a href="blog.html">All posts</a></p></div><div class="links">{"".join(lk_int(q["page"], q["title"], q.get("summary", "")) for q in related)}</div></div>' if related else '')
         page(p['page'], p.get('seo_title') or p['title'], (lambda d: d if len(d) <= 158 else d[:156].rsplit(' ', 1)[0] + '…')(p.get('description') or p.get('summary', p['title'])), 'blog', body, '<script src="assets/amz-images.js" defer></script>' if prods else '',
              ld={'type': 'BlogPosting', 'headline': p['title'], 'date': str(p['date'])[:10], 'image': f'{SITE_URL}/images/{p["hero"]}' if hero else '', 'products': prods})
     # index
@@ -1132,6 +1157,7 @@ def write_all():
         f'<g transform="translate(10,8) scale(0.625)">{_mark}</g>'
         '<text x="60" y="23" font-family="Arial,Helvetica,sans-serif" font-size="11" letter-spacing="1.2" fill="#4e5b55">LISTED ON</text>'
         '<text x="60" y="43" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#1b2420">Find My <tspan fill="#b4541a">Mesh</tspan></text></svg>')
+    shutil.copytree(f'{ROOT}/brand/fonts', f'{DIST}/assets/fonts', dirs_exist_ok=True)
     # IndexNow key file (Bing & co.); key lives in the OpenSEO project for findmymesh.com
     open(f'{DIST}/8237112c02e54a96babd88a83e894507.txt', 'w').write('8237112c02e54a96babd88a83e894507')
     # List of URLs that went live today, for the post-deploy IndexNow ping (netlify/functions/indexnow.mjs)
@@ -1141,6 +1167,7 @@ def write_all():
     for f in ('favicon.ico', 'assets/icon-32.png', 'assets/icon-180.png', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/og.png'):
         if os.path.exists(f'{ROOT}/brand/{f}'): shutil.copy(f'{ROOT}/brand/{f}', f'{DIST}/{f}')
     shutil.copy(f'{REPO}/geo/zips.js', f'{DIST}/assets/zips.js')
+    open(f'{DIST}/_redirects', 'w').write('/index.html / 301!\n' + ''.join(f'/{f} /{f[:-5]} 301!\n' for f in sorted(PAGES) if f not in ('index.html', '404.html')))
     if os.path.isdir(f'{CONTENT}/images'): shutil.copytree(f'{CONTENT}/images', f'{DIST}/images')
     reset = '<style>[hidden]{display:none!important}</style>'
     for fname, (head, content) in PAGES.items():

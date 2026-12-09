@@ -1,3 +1,8 @@
+@font-face{font-family:'Archivo';font-style:normal;font-weight:700 900;font-stretch:62% 100%;font-display:swap;src:url(fonts/archivo-700-900.woff2) format('woff2')}
+@font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-hyperlegible-400.woff2) format('woff2')}
+@font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-hyperlegible-700.woff2) format('woff2')}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/ibm-plex-mono-400.woff2) format('woff2')}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/ibm-plex-mono-500.woff2) format('woff2')}
 /* Find My Mesh — field-map system.
    Layout: one 1180px column; hairline-ruled lists instead of card grids; a topo band for page heads.
    Color: topo-map palette — sage paper, contour orange (signal/accent), water blue (links). */
@@ -30,7 +35,8 @@ img,svg{max-width:100%}
 h1,h2,h3,h4{font-family:var(--display);font-stretch:80%;font-weight:800;line-height:1.05;margin:0;text-wrap:balance;letter-spacing:-.005em}
 h1{font-size:clamp(40px,6.4vw,72px)}
 h2{font-size:clamp(28px,3.4vw,38px)}
-h3{font-size:22px;font-stretch:90%;font-weight:700}
+h3,.h3{font-size:22px;font-stretch:90%;font-weight:700}
+.h4{font-size:inherit}
 p{margin:0}
 .skip{position:absolute;left:-9999px}.skip:focus{left:16px;top:16px;z-index:99;background:var(--sheet);padding:10px 14px}
 .wrap{max-width:1180px;margin:0 auto;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
