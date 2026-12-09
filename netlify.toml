@@ -49,3 +49,6 @@
   to = "/group-southwest-mesh"
   status = 301
   force = true
+
+[build.processing.html]
+  pretty_urls = false
