@@ -349,7 +349,7 @@ PAGES = {}
 def page(fname, title, desc, cur, body, scripts='', ld=None):
     if len(desc) > 158: desc = desc[:156].rsplit(' ', 1)[0].rstrip(' ,;:(') + '…'  # keep search descriptions whole-word and under Google's cut-off
     full_title = title if (title == NAME or fname == 'index.html') else f'{title} · {NAME}'
-    canon = f'<link rel="canonical" href="{SITE_URL}/{"" if fname=="index.html" else fname.replace(".html","")}">' if SITE_URL else ''
+    canon = f'<link rel="canonical" href="{SITE_URL}/{"" if fname=="index.html" else fname.replace(".html","")}"><meta property="og:url" content="{SITE_URL}/{"" if fname=="index.html" else fname.replace(".html","")}">' if SITE_URL else ''
     robots = '<meta name="robots" content="noindex, nofollow">\n' if NOINDEX else ''
     head = f'''{robots}<title>{e(full_title)}</title>
 <meta name="description" content="{e(desc)}">
