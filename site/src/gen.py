@@ -14,7 +14,8 @@ NOINDEX = '--noindex' in sys.argv
 GA_ID = 'G-SBQ5XBG4YW'
 GA_TAG = f'''<script async src="https://www.googletagmanager.com/gtag/js?id={GA_ID}"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag('js',new Date());gtag('config','{GA_ID}');
-document.addEventListener('click',function(ev){{var a=ev.target.closest&&ev.target.closest('a[rel~="sponsored"]');if(!a)return;var m=(a.href||'').match(/\\/dp\\/([A-Z0-9]{{10}})/);gtag('event','affiliate_click',{{link_url:a.href,asin:m?m[1]:'',page_path:location.pathname}});}});</script>'''
+document.addEventListener('click',function(ev){{var a=ev.target.closest&&ev.target.closest('a[rel~="sponsored"]');if(!a)return;var m=(a.href||'').match(/\\/dp\\/([A-Z0-9]{{10}})/);gtag('event','affiliate_click',{{link_url:a.href,asin:m?m[1]:'',page_path:location.pathname}});}});
+document.addEventListener('click',function(ev){{var a=ev.target.closest&&ev.target.closest('a[data-gp]');if(a)gtag('event','gear_link_click',{{spot:a.getAttribute('data-gp'),link_url:a.getAttribute('href'),page_path:location.pathname}});}});</script>'''
 import datetime as _dt, zoneinfo as _zi
 TODAY = _dt.datetime.now(_zi.ZoneInfo('America/New_York')).strftime('%Y-%m-%d')
 SITE_URL = ''
@@ -529,11 +530,21 @@ def post_links(slugs, heading='Step-by-step guides'):
     if not ps: return ''
     return f'<div class="wrap section"><div class="section-head"><h2>{e(heading)}</h2></div><div class="links">{"".join(lk_int(p["page"], p["title"], p.get("summary", "")) for p in ps)}</div></div>'
 
+def gear_links(where):
+    """Chips to the pages that carry buying advice, best-converting first. Post chips only appear once those posts are published."""
+    def post(sl, label): return ''.join(f'<a class="chip" data-gp="{where}" href="{p["page"]}">{e(label)}</a>' for p in POSTS if p['slug'] == sl)
+    mine = f'<a class="chip" data-gp="{where}" href="gear-i-use.html">Gear I use</a>' if HAS_TESTED else ''
+    return post('meshcore-starter-kit-what-to-buy-first', 'Starter kit: what to buy first') + post('best-meshcore-companion-radios', 'Best companion radios') + mine + post('best-meshcore-repeater-boards', 'Best repeater boards')
+
 def gear_panel(place=''):
-    """Sidebar panel pointing visitors at the gear pages. Post chips only appear once those posts are published."""
-    posts = ''.join(f'<a class="chip" href="{p["page"]}">{e(t)}</a>' for sl, t in [('meshcore-starter-kit-what-to-buy-first', 'Starter kit: what to buy first'), ('best-meshcore-companion-radios', 'Best companion radios'), ('best-meshcore-repeater-boards', 'Best repeater boards')] for p in POSTS if p['slug'] == sl)
-    mine = '<a class="chip" href="gear-i-use.html">Gear I use</a>' if HAS_TESTED else ''
-    return f'<section class="panel"><h3>Need a radio{" to join in " + e(place) if place else ""}?</h3><p class="small">Any supported 915 MHz radio can join the U.S. groups listed here, once it is on the group&#39;s settings.</p><a class="chip" href="gear.html">Devices and where to buy</a>{mine}{'<a class="chip" href="board-power.html">Board power vs draw</a>' if POWER else ''}{posts}</section>'
+    """Sidebar panel pointing visitors at the gear pages."""
+    return f'<section class="panel"><h3>Need a radio{" to join in " + e(place) if place else ""}?</h3><p class="small">Any supported 915 MHz radio can join the U.S. groups listed here, once it is on the group&#39;s settings.</p>{gear_links("panel")}<a class="chip" data-gp="panel" href="gear.html">All supported devices</a>{'<a class="chip" data-gp="panel" href="board-power.html">Board power vs draw</a>' if POWER else ''}</section>'
+
+def gear_callout(place=''):
+    """In-page version for the main column, so phone visitors see it before the long tables."""
+    links = gear_links('callout')
+    if not links: return ''
+    return f'<div class="callout"><strong>Need a radio{" to join in " + e(place) if place else ""}?</strong><p class="small">Any supported 915 MHz radio works once it is on the group&#39;s settings. Start here:</p><div style="display:flex;flex-wrap:wrap;gap:8px">{links}</div></div>'
 
 def build_states():
     for code, name in STATES.items():
@@ -585,6 +596,7 @@ def build_states():
  {empty}
  {f'<div class="section-head"><h2>Local groups</h2></div><div class="rows">{"".join(group_detail(g) for g in local)}</div>' if local else ''}
  {f'<div class="section-head"><h2>Regional groups covering {e(name)}</h2></div><div class="rows">{"".join(group_detail(g, True) for g in regional)}</div>' if regional else ''}
+ {gear_callout(name) if (local or regional) else ''}
  {where}
  {compare}
 </div><aside>
@@ -865,7 +877,7 @@ def build_gear():
     sell = ''.join(lk(s['name'], host(s['url']), s['url'], clean(s['sells']) + (' Ships from the U.S.' if str(s.get('ships_from_us')).lower() == 'yes' else ''), 'Ships from U.S.' if str(s.get('ships_from_us')).lower() == 'yes' else 'Seller') for s in sellers if safe(s.get('url')))
     body = band(pagehead('Devices and where to buy', 'Pick a supported radio, buy the version that covers the U.S. 902–928 MHz band, and check with your local group before you mount anything.', [('index.html','Home'),(None,'Gear')]), 47) + f'''
 <div class="wrap section"><div class="cols"><div class="main">
- {'<div class="callout"><strong>Want a recommendation?</strong><p><a href="gear-i-use.html">See the gear we use and tested</a>, with notes on how each one did.</p></div>' if HAS_TESTED else ''}
+ {'<div class="callout"><strong>Want a recommendation?</strong><p>This page lists every supported radio. For what to actually buy, with notes on how each one did:</p><div style="display:flex;flex-wrap:wrap;gap:8px">' + gear_links('gear') + '</div></div>' if HAS_TESTED else ''}
  <div class="section-head"><h2>Supported devices</h2><p class="sub">{"Firmware " + e(fw.get("version")) + " · " + e(fw.get("date","")) if fw.get("version") else ""}</p></div>
  {dev_tbl}
  <p class="small sub">Every device is in the official web flasher with the firmware types shown. Specs come from each maker's product page; "Not stated" means the maker's page didn't say.</p>
