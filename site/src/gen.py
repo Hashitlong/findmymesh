@@ -149,9 +149,16 @@ def contours(seed=7, w=1200, h=420, peaks=3, rings=8):
     return f'<svg class="contours" viewBox="0 0 {w} {h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="{" ".join(paths)}" fill="none" stroke="currentColor" stroke-width="1.1"/></svg>'
 
 def readout(s):
-    s = e(s)
-    s = re.sub(r'(\d{3}\.\d+ ?MHz)', r'<b>\1</b>', s, count=1)
-    return f'<span class="readout" aria-label="Radio settings">{s}</span>'
+    m = re.match(r'^(?P<pre>[^0-9]*?)(?P<f>\d{3}(?:\.\d+)?) ?MHz\s*/\s*(?P<bw>[\d.]+) ?kHz\s*/\s*SF ?(?P<sf>\d+)\s*/\s*CR ?(?:4/)?(?P<cr>\d)(?P<rest>.*)$', s)
+    if not m:
+        s2 = re.sub(r'(\d{3}\.\d+ ?MHz)', r'<b>\1</b>', e(s), count=1)
+        return f'<span class="readout plain" aria-label="Radio settings">{s2}</span>'
+    pre = m.group('pre').strip(' :'); rest = m.group('rest').strip(' ;,')
+    if rest.startswith('(') and rest.endswith(')') and rest.count('(') == 1: rest = rest[1:-1]
+    note = rest
+    return (f'<span class="readout" aria-label="Radio settings">' + (f'<span class="rnote">{e(pre)}</span>' if pre else '') + f'<span class="dial"><span class="freq"><b>{m.group("f")}</b> MHz</span>'
+            f'<span class="seg"><i>Bandwidth</i>{m.group("bw")} kHz</span><span class="seg"><i>SF</i>{m.group("sf")}</span><span class="seg"><i>CR</i>{m.group("cr")}</span></span>'
+            + (f'<span class="rnote">{e(note)}</span>' if note else '') + '</span>')
 
 def chip(url, icon, label, n=''):
     if not safe(url): return ''
@@ -386,8 +393,8 @@ def finish(doc):
         out.append(doc[last:m.start()]); out.append(rep); last = m.end()
     out.append(doc[last:]); return ''.join(out)
 
-def band(inner, seed=3):
-    return f'<section class="band">{contours(seed)}<div class="wrap">{inner}</div></section>'
+def band(inner, seed=3, cls='night'):
+    return f'<section class="band {cls}">{contours(seed)}<div class="wrap">{inner}</div></section>'
 def pagehead(h1, lede='', crumbs=None, extra=''):
     cr = ''
     if crumbs:
@@ -507,7 +514,6 @@ NAME_NOTE = ('<div class="callout"><strong>A note on the MeshCore name</strong><
 def build_home():
     hero = f'''<div class="hero">
   <div class="flow">
-    <p class="label">MeshCore · United States</p>
     <h1>Find the mesh near you.</h1>
     <p class="lede">Every U.S. MeshCore group we could verify, with links to its website, chats and maps where they exist, and radio settings when the group publishes them. Every link checked on {CHECKED_H}.</p>
     <form class="find" action="near-me.html" id="homefind">
@@ -520,10 +526,10 @@ def build_home():
 </div>'''
     path = f'''<section class="wrap section"><div class="section-head"><h2>New to MeshCore?</h2><p class="sub">Four steps from curious to on the air.</p></div>
 <div class="path">
- <a href="start.html"><span class="n">01</span><h3>Learn what it is</h3><p>Text messaging over radio, with no cell service or internet. How it works and what you need.</p></a>
- <a href="meshcore-vs-meshtastic.html"><span class="n">02</span><h3>Pick MeshCore or Meshtastic</h3><p>The two big LoRa mesh projects, side by side, so you choose once.</p></a>
- <a href="gear.html"><span class="n">03</span><h3>Get a radio</h3><p>Supported devices, U.S. sellers, and what to check before you buy.</p></a>
- <a href="start.html#setup"><span class="n">04</span><h3>Set up and say hello</h3><p>Flash, pair your phone, set your area's radio settings, join the local channel.</p></a>
+ <a href="start.html"><span class="n" aria-hidden="true">1</span><h3>Learn what it is</h3><p>Text messaging over radio, with no cell service or internet. How it works and what you need.</p></a>
+ <a href="meshcore-vs-meshtastic.html"><span class="n" aria-hidden="true">2</span><h3>Pick MeshCore or Meshtastic</h3><p>The two big LoRa mesh projects, side by side, so you choose once.</p></a>
+ <a href="gear.html"><span class="n" aria-hidden="true">3</span><h3>Get a radio</h3><p>Supported devices, U.S. sellers, and what to check before you buy.</p></a>
+ <a href="start.html#setup"><span class="n" aria-hidden="true">4</span><h3>Set up and say hello</h3><p>Flash, pair your phone, set your area's radio settings, join the local channel.</p></a>
 </div></section>'''
     states = f'''<section class="wrap section"><div class="section-head"><h2>Pick your state</h2><p class="sub">Verified groups per state. <a href="states.html">List view</a></p></div>{tiles()}</section>'''
     official = f'''<section class="wrap section"><div class="section-head"><h2>Core team channels</h2><p class="sub">Linked from meshcore.io, the MeshCore developers' site.</p></div><div class="links">{"".join(lk(n,h,u,a,b) for n,h,u,a,b in OFFICIAL)}</div></section>'''
@@ -539,7 +545,7 @@ def build_home():
 document.getElementById('homefind').addEventListener('submit',function(ev){ev.preventDefault();var z=document.getElementById('zip').value.trim();location.href='/near-me'+(/^\\d{5}$/.test(z)?'#z-'+z:'');});
 </script>'''
     page('index.html', HOME_TITLE, f'Find MeshCore mesh radio groups near you: {len(GROUPS)} verified U.S. groups with websites, Discords, Facebook groups, live maps and radio settings.', 'home',
-         band(hero, 11) + path + states + official + more, script)
+         band(hero, 11, 'day') + path + states + official + more, script)
 
 def lk_int(href, title, about):
     return f'<a class="lk" href="{href}"><strong>{e(title)}</strong><span>{e(about)}</span></a>'
