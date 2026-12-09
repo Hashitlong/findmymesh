@@ -1112,6 +1112,14 @@ def write_all():
     shutil.copy(f'{ROOT}/src/site.css', f'{DIST}/assets/site.css')
     shutil.copy(f'{ROOT}/src/amz-images.js', f'{DIST}/assets/amz-images.js')
     _brand.write_all(DIST)
+    # "Listed on Find My Mesh" badge that group sites can embed (assets/listed-badge.svg)
+    _mark = re.sub(r'^<svg[^>]*>|</svg>$', '', _brand.mark_svg(64, ink='#1b2420', signal='#b4541a').strip())
+    open(f'{DIST}/assets/listed-badge.svg', 'w').write(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 236 56" width="236" height="56" role="img" aria-label="Listed on Find My Mesh">'
+        '<rect x="1" y="1" width="234" height="54" rx="4" fill="#fbfcfa" stroke="#1b2420" stroke-width="2"/>'
+        f'<g transform="translate(10,8) scale(0.625)">{_mark}</g>'
+        '<text x="60" y="23" font-family="Arial,Helvetica,sans-serif" font-size="11" letter-spacing="1.2" fill="#4e5b55">LISTED ON</text>'
+        '<text x="60" y="43" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#1b2420">Find My <tspan fill="#b4541a">Mesh</tspan></text></svg>')
     # IndexNow key file (Bing & co.); key lives in the OpenSEO project for findmymesh.com
     open(f'{DIST}/8237112c02e54a96babd88a83e894507.txt', 'w').write('8237112c02e54a96babd88a83e894507')
     # List of URLs that went live today, for the post-deploy IndexNow ping (netlify/functions/indexnow.mjs)
