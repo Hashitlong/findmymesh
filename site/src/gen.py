@@ -364,7 +364,7 @@ def page(fname, title, desc, cur, body, scripts='', ld=None):
 <meta name="description" content="{e(desc)}">
 <meta property="og:title" content="{e(full_title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:type" content="{'article' if ld and ld.get('type') == 'BlogPosting' else 'website'}">{canon}
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preload" href="assets/fonts/archivo-700-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/archivo-700-900.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/public-sans-400-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
 <link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon.ico" sizes="32x32"><link rel="apple-touch-icon" href="assets/icon-180.png"><link rel="manifest" href="site.webmanifest"><meta name="theme-color" content="#b4541a">
 <meta property="og:image" content="{SITE_URL + "/" if SITE_URL else ""}assets/og.png">
