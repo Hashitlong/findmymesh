@@ -440,7 +440,8 @@ TOOLS = [
     ("MeshCore Insights","github.com/BomBefok","https://github.com/BomBefok/MeshcoreInsights","Desktop dashboard: live map, messaging, node analysis."),
     ("MeshCoreScanner","App Store","https://apps.apple.com/us/app/meshcorescanner/id6761951768","iPhone app that maps repeater coverage as you drive."),
     ("MeshCore Signal Tester","F-Droid","https://f-droid.org/packages/cz.kyblsoft.meshcore.signaltester/","Android signal monitor with SNR and RSSI charts."),
-    ("Mesh Radio Tool","meshradiotool.com","https://meshradiotool.com/","Desktop dashboard for MeshCore and Meshtastic radios. Free for Windows, Mac and Linux, and shows up to six radios at once, according to the developer.")]),
+    ("Mesh Radio Tool","meshradiotool.com","https://meshradiotool.com/","Desktop dashboard for MeshCore and Meshtastic radios. Free for Windows, Mac and Linux, and shows up to six radios at once, according to the developer."),
+    ("SwiftMesh","App Store","https://apps.apple.com/us/app/swiftmesh/id6816675638","Free iPhone and iPad app for MeshCore: messaging, node map with offline maps, and radio and repeater setup.")]),
   ("Home Assistant, bots and bridges", "Connect the mesh to other systems.", [
     ("meshcore-ha","github.com/meshcore-dev","https://github.com/meshcore-dev/meshcore-ha","Home Assistant integration for monitoring and control."),
     ("MESH-API","github.com/mr-tbot","https://github.com/mr-tbot/mesh-api","Routes mesh messages to AI and outside APIs. Experimental.")]),
